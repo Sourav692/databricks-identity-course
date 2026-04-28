@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 6 — External Data Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+  em { color: #cbd5e1; font-style: italic; }
+  strong { color: #e2e8f0; }
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: rgba(59,130,246,0.08);
+    color: #93c5fd;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── TWO-WORLDS DIAGRAM ── */
+  .two-worlds {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    align-items: stretch;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .world-col {
+    border-radius: 10px;
+    padding: 22px 20px;
+  }
+  .world-uc { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); }
+  .world-iam { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); }
+  .world-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .world-uc .world-title { color: #93c5fd; }
+  .world-iam .world-title { color: #fcd34d; }
+  .world-item {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .wi-uc { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .wi-iam { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .world-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .bridge-arrow {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid rgba(139,92,246,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: #c4b5fd;
+  }
+  .bridge-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: #c4b5fd;
+    text-align: center;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── PRIVILEGE CHAIN ── */
+  .chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .chain-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .chain-line-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+  }
+  .chain-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .chain-vline {
+    width: 1px;
+    flex-grow: 1;
+    min-height: 28px;
+    background: var(--border);
+    margin: 3px 0;
+  }
+  .chain-content {
+    padding: 0 0 24px 0;
+    flex: 1;
+  }
+  .chain-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .chain-content p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+  }
+  .chain-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .tag-uc { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .tag-iam { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .tag-bridge { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+
+  /* ── HIERARCHY DIAGRAM ── */
+  .hier {
+    background: rgba(59,130,246,0.04);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .hier-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .hier-indent-1 { padding-left: 0; }
+  .hier-indent-2 { padding-left: 28px; }
+  .hier-indent-3 { padding-left: 56px; }
+  .hier-indent-4 { padding-left: 84px; }
+  .hier-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .hier-cred  { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .hier-loc   { background: rgba(59,130,246,0.15); color: #93c5fd; }
+  .hier-tbl   { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .hier-vol   { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+  .hier-grant { background: rgba(6,182,212,0.15); color: #67e8f9; }
+  .hier-text { color: #cbd5e1; }
+  .hier-sub { color: var(--muted); margin-left: 8px; font-size: 11px; }
+
+  /* ── PATH SCOPING ── */
+  .path-vis {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .path-allow { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+  .path-deny  { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+  .path-icon {
+    flex-shrink: 0;
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+  }
+  .path-text { flex-grow: 1; word-break: break-all; }
+  .path-note {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0;
+  }
+
+  /* ── CLOUD COMPARISON CARDS ── */
+  .cloud-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cloud-card {
+    border-radius: 10px;
+    padding: 18px 16px;
+  }
+  .cc-aws   { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.25); }
+  .cc-azure { background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.25); }
+  .cc-gcp   { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.25); }
+  .cc-icon { font-size: 22px; margin-bottom: 8px; }
+  .cc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .cc-aws .cc-title { color: #fcd34d; }
+  .cc-azure .cc-title { color: #93c5fd; }
+  .cc-gcp .cc-title { color: #6ee7b7; }
+  .cc-list { list-style: none; }
+  .cc-list li {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 0;
+    line-height: 1.4;
+  }
+  .cc-list li strong {
+    color: #cbd5e1;
+    font-size: 11px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── BRIDGE FLOW ── */
+  .bridge-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+  }
+  .bf-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 14px 16px;
+    min-width: 110px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .bf-box .bf-icon { font-size: 18px; margin-bottom: 6px; }
+  .bf-box .bf-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .bf-arrow {
+    color: var(--dim);
+    font-size: 18px;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .bf-cred { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+  .bf-loc  { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .bf-tbl  { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .bf-data { background: rgba(100,116,139,0.15); border: 1px solid rgba(100,116,139,0.3); color: #94a3b8; }
+
+  /* ── CHECKPOINT ── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* ── NAV BAR ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 6</div>
+  <h1>External Data Access<br>Storage Credentials &amp; External Locations</h1>
+  <p>How Unity Catalog brokers cloud-IAM access to your storage paths — without ever exposing credentials to end users.</p>
+  <div>
+    <span class="pill pill-purple">🔐 Storage Credentials</span>
+    <span class="pill pill-blue">📍 External Locations</span>
+    <span class="pill pill-cyan">☁ Cloud IAM</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why It Matters</div>
+        <div class="toc-item"><span>02</span>Two Worlds Meet</div>
+        <div class="toc-item"><span>03</span>Storage Credentials</div>
+        <div class="toc-item"><span>04</span>External Locations</div>
+        <div class="toc-item"><span>05</span>Managed vs External</div>
+        <div class="toc-item"><span>06</span>Privilege Chain</div>
+        <div class="toc-item"><span>07</span>Volumes</div>
+        <div class="toc-item"><span>08</span>Cloud-side Setup</div>
+        <div class="toc-item"><span>09</span>Auditing</div>
+        <div class="toc-item"><span>10</span>Misconceptions</div>
+        <div class="toc-item"><span>11</span>Summary</div>
+        <div class="toc-item"><span>12</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Why It Matters</div>
+    <h2>External Data Access Is a Distinct Problem</h2>
+    <div class="divider"></div>
+    <p>Module 5 made <code>GRANT SELECT ON TABLE</code> look like a clean, complete authorization model. But it hides a critical question: <em>how does Databricks actually read the bytes that make up the table?</em></p>
+    <p>Tables in the Lakehouse are not bytes in some Databricks-owned database. They are files — Parquet for data, JSON for Delta logs — sitting in <strong>your</strong> cloud storage: an S3 bucket, an ADLS Gen2 container, a GCS bucket. To read them, Databricks compute must authenticate to your cloud provider and present credentials its IAM system accepts.</p>
+    <p>This is a fundamentally different security domain from Unity Catalog grants. Unity Catalog says "this user can SELECT from this table." Cloud IAM has its own opinion about who can read <code>s3://my-bucket/data/</code> — and if they disagree, the user gets an error that has nothing to do with their <code>SELECT</code> privilege.</p>
+
+    <div class="info-box blue">
+      <strong>Key Mental Model</strong>
+      Storage credentials and external locations are the bridge between two independent security systems: Unity Catalog's privilege model and the cloud provider's IAM model. Mastering this layer is what makes secure data access possible without leaking cloud credentials to users.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Two Worlds Meet</div>
+    <h2>Unity Catalog &harr; Cloud IAM</h2>
+    <div class="divider"></div>
+    <p>Two independent security systems govern data access. Each has its own concepts, its own audit logs, and its own opinions. Storage credentials and external locations are the objects that reconcile them.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Two Worlds, One Bridge</div>
+      <div class="two-worlds">
+        <div class="world-col world-uc">
+          <div class="world-title">🏛 Unity Catalog</div>
+          <div class="world-item wi-uc">USE CATALOG</div>
+          <div class="world-item wi-uc">SELECT</div>
+          <div class="world-item wi-uc">MODIFY</div>
+          <div class="world-item wi-uc">READ FILES</div>
+          <div class="world-item wi-uc">user@co.com</div>
+          <div class="world-item wi-uc">data-engineers</div>
+        </div>
+
+        <div class="world-bridge">
+          <div class="bridge-arrow">⇄</div>
+          <div class="bridge-label">storage<br>credential<br>+<br>external<br>location</div>
+        </div>
+
+        <div class="world-col world-iam">
+          <div class="world-title">☁ Cloud IAM</div>
+          <div class="world-item wi-iam">IAM Role</div>
+          <div class="world-item wi-iam">Managed Identity</div>
+          <div class="world-item wi-iam">Service Account</div>
+          <div class="world-item wi-iam">Bucket Policy</div>
+          <div class="world-item wi-iam">s3:GetObject</div>
+          <div class="world-item wi-iam">RBAC Role</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>The Two Objects That Bridge Them</h3>
+    <ul class="clean">
+      <li><strong>Storage Credential</strong> — wraps a single cloud-IAM identity. Says "here is one identity Databricks can authenticate as."</li>
+      <li><strong>External Location</strong> — binds a credential to a specific path with Unity Catalog grants on top. Says "using this credential, Databricks may access this path, and these UC principals are allowed to use that access."</li>
+    </ul>
+
+    <div class="info-box green">
+      <strong>The User Never Holds a Cloud Credential</strong>
+      A Databricks user runs <code>SELECT * FROM gold.finance.transactions</code>. Unity Catalog checks they have <code>SELECT</code>, then internally selects the right storage credential, requests a short-lived cloud token, and reads the files. The cloud credential is brokered, never exposed.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — Storage Credentials</div>
+    <h2>The Authentication Method</h2>
+    <div class="divider"></div>
+    <p>A storage credential is a Unity Catalog object that represents a single cloud-IAM identity Databricks can assume. It is purely about <em>how to authenticate</em> — it specifies no path, no permission, and no scope on its own.</p>
+
+    <h3>Form by Cloud</h3>
+    <table>
+      <thead>
+        <tr><th>Cloud</th><th>Credential Type</th><th>What It References</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>AWS</td><td>IAM role</td><td>Role ARN with trust policy allowing UC to assume it</td></tr>
+        <tr><td>Azure</td><td>Managed identity (rec.) or SP</td><td>Entra ID identity with Storage Blob Data Contributor role</td></tr>
+        <tr><td>GCP</td><td>Service account</td><td>GCP service account that Databricks impersonates</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box orange">
+      <strong>A Credential Alone Grants Nothing</strong>
+      Even a credential with IAM-level keys to your entire data lake gives no Databricks user any access. It must be paired with an external location and Unity Catalog grants. Without an external location, a credential is inert.
+    </div>
+
+    <h3>Privileges on a Storage Credential</h3>
+    <ul class="clean">
+      <li><code>CREATE EXTERNAL LOCATION</code> — required to register an external location using this credential</li>
+      <li><code>CREATE EXTERNAL TABLE</code> — register external tables directly via this credential (rare)</li>
+      <li><code>READ FILES</code> / <code>WRITE FILES</code> — direct path-based access (powerful — grant sparingly)</li>
+      <li><code>MANAGE</code> — administrative control over the credential</li>
+    </ul>
+
+    <h3>How Many Credentials Should You Have?</h3>
+    <p>Don't create one per bucket (sprawl). Don't create a single credential for everything (high blast radius). Group by trust boundary — one per environment, business domain, or sensitivity tier.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — External Locations</div>
+    <h2>The Authorization Boundary</h2>
+    <div class="divider"></div>
+    <p>An external location is the gatekeeper. It binds a cloud path, a storage credential, and Unity Catalog grants together. Once it exists, it becomes the only sanctioned way to interact with that path through Unity Catalog.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">External Location — Three Things in One Object</div>
+      <div class="bridge-flow">
+        <div class="bf-box bf-data">
+          <div class="bf-icon">📁</div>
+          <div>Cloud Path</div>
+          <div class="bf-label">s3://bucket/finance/</div>
+        </div>
+        <div class="bf-arrow">+</div>
+        <div class="bf-box bf-cred">
+          <div class="bf-icon">🔐</div>
+          <div>Storage Credential</div>
+          <div class="bf-label">IAM role</div>
+        </div>
+        <div class="bf-arrow">+</div>
+        <div class="bf-box bf-tbl">
+          <div class="bf-icon">🛡</div>
+          <div>UC Grants</div>
+          <div class="bf-label">READ / WRITE</div>
+        </div>
+        <div class="bf-arrow">=</div>
+        <div class="bf-box bf-loc">
+          <div class="bf-icon">📍</div>
+          <div>External Location</div>
+          <div class="bf-label">gatekeeper</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Path Scoping — How Lateral Movement Is Prevented</h3>
+    <p>External locations are path-scoped. An external location at <code>s3://my-bucket/data/finance/</code> covers exactly that prefix and below — and nothing else. Even if the underlying credential has IAM access to the entire bucket, Unity Catalog only permits access to scoped paths.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Scope Example — External Location at <code style="font-size:11px;">s3://my-bucket/data/finance/</code></div>
+      <div class="path-vis">
+        <div class="path-row path-allow">
+          <span class="path-icon">✓</span>
+          <span class="path-text">s3://my-bucket/data/finance/transactions/</span>
+          <span class="path-note">covered (sub-path)</span>
+        </div>
+        <div class="path-row path-allow">
+          <span class="path-icon">✓</span>
+          <span class="path-text">s3://my-bucket/data/finance/q4/totals.parquet</span>
+          <span class="path-note">covered (deeper)</span>
+        </div>
+        <div class="path-row path-deny">
+          <span class="path-icon">✗</span>
+          <span class="path-text">s3://my-bucket/data/marketing/</span>
+          <span class="path-note">different prefix</span>
+        </div>
+        <div class="path-row path-deny">
+          <span class="path-icon">✗</span>
+          <span class="path-text">s3://my-bucket/data/</span>
+          <span class="path-note">parent path</span>
+        </div>
+        <div class="path-row path-deny">
+          <span class="path-icon">✗</span>
+          <span class="path-text">s3://my-bucket/data/finance/../other/</span>
+          <span class="path-note">traversal blocked</span>
+        </div>
+      </div>
+    </div>
+
+    <h3>Overlap Rules</h3>
+    <p>External locations cannot overlap. You cannot create both <code>s3://bucket/data/</code> and <code>s3://bucket/data/finance/</code> — the second is a child of the first. Each path belongs to at most one external location. Plan your hierarchy before creating any of them.</p>
+
+    <h3>Privileges on an External Location</h3>
+    <ul class="clean">
+      <li><code>READ FILES</code> — read files at the path via direct path syntax</li>
+      <li><code>WRITE FILES</code> — write files at the path via direct path syntax</li>
+      <li><code>CREATE EXTERNAL TABLE</code> — register external tables at this path</li>
+      <li><code>CREATE EXTERNAL VOLUME</code> — register external volumes at this path</li>
+      <li><code>CREATE MANAGED STORAGE</code> — designate as managed storage (advanced)</li>
+      <li><code>MANAGE</code> — full administrative control</li>
+    </ul>
+
+    <div class="info-box red">
+      <strong>What External Locations Are NOT</strong>
+      Not a table — it's a path with permissions, not data. Not a mount — DBFS mounts bypass UC entirely and are deprecated. Does not own data — files remain under your cloud account. Dropping an external location does not delete bytes.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — Managed vs External</div>
+    <h2>Two Storage Modes</h2>
+    <div class="divider"></div>
+    <p>Unity Catalog supports two ownership models for table storage. The distinction controls who is responsible for the underlying path.</p>
+
+    <table>
+      <thead>
+        <tr><th>Aspect</th><th>Managed Tables</th><th>External Tables</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Path location</td><td>Databricks chooses (under managed storage)</td><td>You choose (must be under an external location)</td></tr>
+        <tr><td>DROP TABLE behavior</td><td>Deletes data + metadata</td><td>Deletes metadata only; data remains</td></tr>
+        <tr><td>Auto-optimize</td><td class="yes-td">✓ Yes</td><td class="no-td">~ Limited</td></tr>
+        <tr><td>Best for</td><td>Databricks-only consumers</td><td>Data shared with non-Databricks systems</td></tr>
+        <tr><td>Requires external location</td><td class="no-td">✗ No (uses managed storage)</td><td class="yes-td">✓ Yes</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box green">
+      <strong>Default Recommendation</strong>
+      Use managed tables unless you need external. Managed tables reduce operational burden and let Databricks handle file lifecycle. Reach for external tables when a non-Databricks system needs raw file access, or when you're registering data already in a fixed path.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Privilege Chain</div>
+    <h2>End-to-End Access Decision</h2>
+    <div class="divider"></div>
+    <p>When a user runs <code>SELECT * FROM gold.finance.transactions</code>, the access decision involves a chain of checks across both Unity Catalog and cloud IAM. Each step is a separate authorization. Knowing this chain is what lets you debug "permission denied" errors in seconds.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Access Decision Flow — From SQL to Bytes</div>
+      <div class="chain">
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">1</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>USE CATALOG on <code>gold</code>?</h4>
+            <p>User must be able to enter the catalog</p>
+            <span class="chain-tag tag-uc">Unity Catalog</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">2</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>USE SCHEMA on <code>gold.finance</code>?</h4>
+            <p>User must be able to enter the schema</p>
+            <span class="chain-tag tag-uc">Unity Catalog</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">3</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>SELECT on <code>gold.finance.transactions</code>?</h4>
+            <p>The actual table-level grant</p>
+            <span class="chain-tag tag-uc">Unity Catalog</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#c4b5fd;">4</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>Path covered by external location?</h4>
+            <p>Only checked for external tables — managed tables use managed storage</p>
+            <span class="chain-tag tag-bridge">Bridge</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#c4b5fd;">5</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>Vend short-lived cloud token</h4>
+            <p>Databricks requests a scoped, time-limited token from cloud IAM</p>
+            <span class="chain-tag tag-bridge">Bridge</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;">6</div>
+            <div class="chain-vline"></div>
+          </div>
+          <div class="chain-content">
+            <h4>Cloud IAM role allowed on path?</h4>
+            <p>Cloud provider checks the credential's IAM policy</p>
+            <span class="chain-tag tag-iam">Cloud IAM</span>
+          </div>
+        </div>
+
+        <div class="chain-step">
+          <div class="chain-line-col">
+            <div class="chain-num" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7;">7</div>
+          </div>
+          <div class="chain-content">
+            <h4>Bytes returned</h4>
+            <p>Files read, query executes, results returned to user</p>
+            <span class="chain-tag tag-uc" style="background:rgba(16,185,129,0.15); color:#6ee7b7;">Result</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <h3>Reading Errors by Layer</h3>
+    <table>
+      <thead>
+        <tr><th>Error Pattern</th><th>Layer</th><th>Likely Cause</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>"Permission denied: SELECT on table..."</td><td>Unity Catalog</td><td>User missing SELECT or upstream USE</td></tr>
+        <tr><td>"AccessDenied: 403" / "Storage access denied"</td><td>Cloud IAM</td><td>Credential's role lost storage access</td></tr>
+        <tr><td>"No external location found for path..."</td><td>Bridge</td><td>External location dropped or path outside scope</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box blue">
+      <strong>Credential Vending — Short-Lived Tokens</strong>
+      Databricks never passes the storage credential directly to a cluster. It vends a short-lived, path-scoped token (usually ≤1 hour) bound to the specific operation. A compromised cluster has only this token, not the underlying IAM identity. Long-running jobs receive new tokens transparently.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Volumes</div>
+    <h2>External Locations for Non-Tabular Data</h2>
+    <div class="divider"></div>
+    <p>Tables aren't the only thing in your data lake. CSVs, images, model artifacts, audio files — none of these fit a tabular schema. Unity Catalog governs them through <strong>volumes</strong>, which mirror the table distinction:</p>
+    <ul class="clean">
+      <li><strong>Managed volumes</strong> — Databricks owns the path (under managed storage)</li>
+      <li><strong>External volumes</strong> — you own the path (must be under an external location)</li>
+    </ul>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Unity Catalog Hierarchy with External Storage</div>
+      <div class="hier">
+        <div class="hier-row hier-indent-1">
+          <div class="hier-icon hier-cred">🔐</div>
+          <span class="hier-text">Storage Credential</span>
+          <span class="hier-sub">cloud-IAM identity</span>
+        </div>
+        <div class="hier-row hier-indent-2">
+          <div class="hier-icon hier-loc">📍</div>
+          <span class="hier-text">External Location</span>
+          <span class="hier-sub">path + credential + grants</span>
+        </div>
+        <div class="hier-row hier-indent-3">
+          <div class="hier-icon hier-tbl">📊</div>
+          <span class="hier-text">External Table</span>
+          <span class="hier-sub">tabular data at sub-path</span>
+        </div>
+        <div class="hier-row hier-indent-4">
+          <div class="hier-icon hier-grant">🛡</div>
+          <span class="hier-text">GRANT SELECT</span>
+          <span class="hier-sub">to user / group</span>
+        </div>
+        <div class="hier-row hier-indent-3">
+          <div class="hier-icon hier-vol">📦</div>
+          <span class="hier-text">External Volume</span>
+          <span class="hier-sub">file-based data</span>
+        </div>
+        <div class="hier-row hier-indent-4">
+          <div class="hier-icon hier-grant">🛡</div>
+          <span class="hier-text">GRANT READ VOLUME</span>
+          <span class="hier-sub">to user / group</span>
+        </div>
+      </div>
+    </div>
+
+    <p>The same chain of trust applies. A user reading a file from an external volume passes through Unity Catalog grants on the volume, then through the external location's storage credential, then through cloud IAM. The mechanism is symmetric with external tables — adapted to file-based access patterns.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Cloud-Side Setup</div>
+    <h2>Storage-Side IAM Configuration</h2>
+    <div class="divider"></div>
+    <p>The Unity Catalog half of the configuration is straightforward — register the credential, create the external location, issue grants. The cloud-IAM half is where most production teams hit difficulty. Here's what each cloud requires.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Cloud-Side Identity Configuration</div>
+      <div class="cloud-grid">
+        <div class="cloud-card cc-aws">
+          <div class="cc-icon">🟠</div>
+          <div class="cc-title">AWS</div>
+          <ul class="cc-list">
+            <li><strong>Identity</strong>IAM role with ARN</li>
+            <li><strong>Trust policy</strong>Allows UC AWS account to assume role with sts:ExternalId = metastore ID</li>
+            <li><strong>Permissions</strong>s3:GetObject, s3:PutObject, s3:ListBucket, s3:GetBucketLocation</li>
+            <li><strong>Cross-account</strong>Bucket policy must also grant role principal</li>
+          </ul>
+        </div>
+        <div class="cloud-card cc-azure">
+          <div class="cc-icon">🔵</div>
+          <div class="cc-title">Azure</div>
+          <ul class="cc-list">
+            <li><strong>Identity (rec.)</strong>Databricks Access Connector — managed identity</li>
+            <li><strong>RBAC role</strong>Storage Blob Data Contributor on storage account / container</li>
+            <li><strong>Storage type</strong>Must be ADLS Gen2 (hierarchical namespace on)</li>
+            <li><strong>Network</strong>Firewall must allow Databricks (private endpoint or trusted services)</li>
+          </ul>
+        </div>
+        <div class="cloud-card cc-gcp">
+          <div class="cc-icon">🟢</div>
+          <div class="cc-title">GCP</div>
+          <ul class="cc-list">
+            <li><strong>Identity</strong>GCP service account</li>
+            <li><strong>IAM bindings</strong>roles/storage.objectAdmin (or narrower) on bucket</li>
+            <li><strong>Auth model</strong>Databricks impersonates via workload identity — no key file</li>
+            <li><strong>Bucket scope</strong>Per-bucket bindings, not global service account permissions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>Common Failure Modes</h3>
+    <ul class="clean">
+      <li><strong>Trust policy / role assumption misconfigured</strong> — UC principal cannot assume the role at all. Always run credential validation.</li>
+      <li><strong>Permission too narrow</strong> — role has bucket access but not the prefix, or read but not write.</li>
+      <li><strong>Network restrictions</strong> — Azure storage account firewall blocks Databricks (very common with "selected networks" enabled).</li>
+      <li><strong>Cross-region storage</strong> — works but with latency and possible egress costs.</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Auditing</div>
+    <h2>Tracking External Access</h2>
+    <div class="divider"></div>
+    <p>Every operation through an external location is recorded in two places — together they give a complete picture.</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏛</span> Unity Catalog Audit Log (<code>system.access.audit</code>)</div>
+      <p style="margin:0; font-size:13px;">Captures UC-side decisions: which user, which privilege check, which external location, which storage credential. Answers <em>"who tried to access this and was it allowed?"</em></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">☁</span> Cloud Provider Storage Log</div>
+      <p style="margin:0; font-size:13px;">Captures actual byte reads/writes from the storage credential's identity. Answers <em>"what bytes were actually read, and from where?"</em></p>
+    </div>
+
+    <h3>Production Patterns</h3>
+    <ul class="clean">
+      <li>Schedule queries to detect new external locations and storage credentials being created</li>
+      <li>Alert on <code>WRITE FILES</code> grants to broad principals — unintended writes cause data corruption</li>
+      <li>Cross-reference cloud storage logs with UC logs — discrepancies indicate someone bypassing UC entirely (legacy mounts, direct credentials)</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Misconceptions</div>
+    <h2>Common Misunderstandings</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "If I have SELECT on the table, I can also read the files directly"</div>
+      <p style="margin:0; font-size:13px;">Not necessarily. Reading the table uses table privileges; reading files via path requires <code>READ FILES</code> on the external location. Well-governed environments keep these separate.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "Storage credentials are like usernames and passwords"</div>
+      <p style="margin:0; font-size:13px;">They are wrappers around cloud-IAM identities. The UC object holds a <em>reference</em> (role ARN, identity resource ID). Authentication happens between Databricks and cloud IAM via short-lived tokens.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "DBFS mounts are equivalent to external locations"</div>
+      <p style="margin:0; font-size:13px;">No. Mounts (<code>dbutils.fs.mount</code>) bypass Unity Catalog entirely — they store cloud credentials in the workspace and provide ungoverned path access. Mounts are legacy; migrate to external locations.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "I only need one external location at the bucket root"</div>
+      <p style="margin:0; font-size:13px;">Technically possible, operationally bad. A single root location means a single set of grants for all data — destroying the granularity that makes UC valuable. One per access tier or trust boundary.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "Deleting a storage credential is harmless"</div>
+      <p style="margin:0; font-size:13px;">External locations have a hard dependency on their credential. Deleting one breaks every external location using it. Always check <code>SHOW EXTERNAL LOCATIONS</code> before dropping a credential.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 11 ═══ -->
+  <div class="section">
+    <div class="section-label">11 — Summary</div>
+    <h2>Key Takeaways</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔐</span> Storage Credential = Authentication</div>
+      <p style="margin:0; font-size:13px;">Wraps a cloud-IAM identity (role, managed identity, service account). On its own, grants nothing — must be paired with an external location.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📍</span> External Location = Authorization Boundary</div>
+      <p style="margin:0; font-size:13px;">Binds credential + path + UC grants. Path-scoped to prevent lateral movement. Cannot overlap. Becomes the only sanctioned route to that path through UC.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔗</span> Privilege Chain Crosses Two Worlds</div>
+      <p style="margin:0; font-size:13px;">UC grants → external location → storage credential → cloud IAM → bytes. Each layer is a separate decision; errors look different depending on which layer rejected access.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎫</span> Tokens Are Vended, Not Stored</div>
+      <p style="margin:0; font-size:13px;">Databricks vends short-lived, path-scoped tokens to compute. The underlying IAM identity is never exposed to users or clusters — even compromised compute has only narrow, expiring access.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 6</div>
+    <ul>
+      <li>Why does a storage credential alone grant no access to data?</li>
+      <li>If an external location covers <code>s3://bucket/data/</code> and someone tries to register a table at <code>s3://bucket/data/../secret/</code>, what happens?</li>
+      <li>Can two external locations cover overlapping paths? Why or why not?</li>
+      <li>A user has SELECT on a table but gets a "403 AccessDenied" error. Which layer of the privilege chain is failing?</li>
+      <li>What's the difference between a managed table and an external table — and which one needs an external location?</li>
+      <li>Why is the credential vended as a short-lived token instead of passed directly to the cluster?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 7: Auditing &amp; Monitoring — System Tables &amp; Diagnostic Queries</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

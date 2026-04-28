@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 — The Identity Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-green { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .pill-orange { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    margin-bottom: 8px;
+  }
+  .flow-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 14px 16px;
+    min-width: 100px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .flow-box .fb-icon { font-size: 18px; margin-bottom: 6px; }
+  .flow-box .fb-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .flow-arrow {
+    color: var(--dim);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .fb-account { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .fb-ws { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .fb-user { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .fb-sp { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+  .fb-group { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.35); color: #c4b5fd; }
+  .fb-uc { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #fca5a5; }
+
+  .sso-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .sso-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .sso-line-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+  }
+  .sso-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .sso-vline {
+    width: 1px;
+    flex-grow: 1;
+    min-height: 24px;
+    background: var(--border);
+    margin: 3px 0;
+  }
+  .sso-content {
+    padding: 0 0 24px 0;
+    flex: 1;
+  }
+  .sso-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .sso-content p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .avw-outer {
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    background: rgba(59,130,246,0.04);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .avw-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .avw-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .avw-item {
+    flex: 1;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+  }
+  .avw-user { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.25); color: #67e8f9; }
+  .avw-sp   { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25); color: #fcd34d; }
+  .avw-grp  { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.25); color: #c4b5fd; }
+  .avw-inner-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 10px;
+  }
+  .avw-inner {
+    display: flex;
+    gap: 10px;
+  }
+  .avw-ws {
+    flex: 1;
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 8px;
+    padding: 12px;
+    background: rgba(16,185,129,0.05);
+  }
+  .avw-ws-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .avw-ws-item {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    padding: 4px 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cg-card {
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .cg-icon { font-size: 24px; margin-bottom: 10px; }
+  .cg-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .cg-checks { text-align: left; list-style: none; }
+  .cg-checks li { font-size: 11px; padding: 3px 0; color: var(--muted); }
+  .cg-checks .yes { color: var(--green); }
+  .cg-checks .no { color: var(--red); }
+  .cg-user { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); }
+  .cg-sp   { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+  .cg-grp  { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.2); }
+
+  .lifecycle {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 600px;
+    margin: 0 auto;
+    gap: 4px;
+  }
+  .lc-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .lc-step::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 20px;
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .lc-step:last-child::after { display: none; }
+  .lc-circle {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin: 0 auto 8px;
+  }
+  .lc-text {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .lc-create { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); }
+  .lc-assign { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); }
+  .lc-secret { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); }
+  .lc-grant  { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); }
+  .lc-role   { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.3); }
+
+  .nest-outer {
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 12px;
+    padding: 18px;
+    background: rgba(139,92,246,0.04);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .nest-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nest-child {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .nest-child-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .nest-member {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    margin-bottom: 3px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.partial-td { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 1</div>
+  <h1>The Identity Model<br>Users · Service Principals · Groups</h1>
+  <p>The foundational layer every security decision depends on — <em>who</em> the principals are, where they live, and how the two-tier architecture governs identity across your Databricks estate.</p>
+  <div>
+    <span class="pill pill-cyan">👤 Users</span>
+    <span class="pill pill-orange">🤖 Service Principals</span>
+    <span class="pill pill-purple">👥 Groups</span>
+    <span class="pill pill-blue">🏛 Account</span>
+    <span class="pill pill-green">⚙ Workspaces</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why Identity Matters</div>
+        <div class="toc-item"><span>02</span>Two-Tier Architecture</div>
+        <div class="toc-item"><span>03</span>Users</div>
+        <div class="toc-item"><span>04</span>Service Principals</div>
+        <div class="toc-item"><span>05</span>Groups</div>
+        <div class="toc-item"><span>06</span>Identity Federation</div>
+        <div class="toc-item"><span>07</span>Common Misconceptions</div>
+        <div class="toc-item"><span>08</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Foundation</div>
+    <h2>Why Identity Is the Foundation</h2>
+    <div class="divider"></div>
+    <p>Every security decision in Databricks resolves to one question: <em>"Is this principal allowed to do this thing?"</em> Before answering that, you need a prior answer: <strong>"Who is this principal?"</strong></p>
+    <p>Identity is the bedrock layer. Authentication depends on it. Authorization depends on it. Auditing depends on it. If your identity model is poorly designed — shared service accounts, ad-hoc groups, tangled workspace-local and account-level identities — then every layer above inherits that confusion.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Identity — The Foundation for Everything</div>
+      <div class="flow-row">
+        <div class="flow-box fb-user">
+          <div class="fb-icon">🪪</div>
+          <div>Identity</div>
+          <div class="fb-label">who are you?</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-account">
+          <div class="fb-icon">🔑</div>
+          <div>Authentication</div>
+          <div class="fb-label">prove it</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-group">
+          <div class="fb-icon">🛡</div>
+          <div>Authorization</div>
+          <div class="fb-label">what can you do?</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-ws">
+          <div class="fb-icon">📋</div>
+          <div>Auditing</div>
+          <div class="fb-label">what did you do?</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">Every layer depends on identity being correct</p>
+    </div>
+
+    <p>Databricks recognizes three types of identity, called <strong>principals</strong>: Users, Service Principals, and Groups. Understanding the design intent behind each — and the <strong>two-tier architecture</strong> governing where they live — is the prerequisite for everything else.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Architecture</div>
+    <h2>The Two-Tier Architecture</h2>
+    <div class="divider"></div>
+    <p>This is the single most important concept to internalize. Databricks identity lives in two tiers — the <strong>Account</strong> (top level) and <strong>Workspaces</strong> (bottom level). Understanding this separation prevents the majority of identity and permission errors.</p>
+
+    <h3>Account level (top tier)</h3>
+    <p>The account is your company's entire Databricks presence. It holds all identities, all workspaces, billing, and Unity Catalog metastore(s). Managed through a <strong>separate console</strong> at <code>accounts.azuredatabricks.net</code> (Azure) or <code>accounts.cloud.databricks.com</code> (AWS).</p>
+    <ul class="clean">
+      <li>Canonical identity store — every user, SP, and group that matters exists here</li>
+      <li>Where account-level groups are created (usable in Unity Catalog GRANTs)</li>
+      <li>Where admin roles are managed (account admin = most powerful role)</li>
+      <li>Limit: 10,000 users + SPs, 5,000 groups per account</li>
+    </ul>
+
+    <h3>Workspace level (bottom tier)</h3>
+    <p>A workspace is a deployment environment — notebooks, jobs, queries, models. Organizations typically have multiple: per environment (dev/staging/prod) or per team.</p>
+    <ul class="clean">
+      <li>Workspaces are <strong>assignment targets</strong>, not identity sources</li>
+      <li>Adding a user to a workspace doesn't create a new identity — it assigns an existing one</li>
+      <li>Workspace-local groups are legacy — they <strong>cannot</strong> be used in Unity Catalog</li>
+      <li>Same per-workspace limit: 10,000 users + SPs, 5,000 groups</li>
+    </ul>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Two-Tier Identity Architecture</div>
+      <div class="avw-outer">
+        <div class="avw-label">🏛 Databricks Account (top tier — single source of truth)</div>
+        <div class="avw-row">
+          <div class="avw-item avw-user">👤 Users<br><span style="font-size:9px; color: var(--muted);">human, email-based</span></div>
+          <div class="avw-item avw-sp">🤖 Service Principals<br><span style="font-size:9px; color: var(--muted);">machine, API-only</span></div>
+          <div class="avw-item avw-grp">👥 Account Groups<br><span style="font-size:9px; color: var(--muted);">span all workspaces</span></div>
+        </div>
+        <div class="avw-inner-label">↓ identity federation — assigned to workspaces</div>
+        <div class="avw-inner">
+          <div class="avw-ws">
+            <div class="avw-ws-title">⚙ Dev workspace</div>
+            <div class="avw-ws-item">alice@co.com</div>
+            <div class="avw-ws-item">sp-etl-pipeline</div>
+            <div class="avw-ws-item">group: data-eng</div>
+          </div>
+          <div class="avw-ws">
+            <div class="avw-ws-title">⚙ Staging workspace</div>
+            <div class="avw-ws-item">alice@co.com</div>
+            <div class="avw-ws-item">sp-etl-pipeline</div>
+            <div class="avw-ws-item">group: data-eng</div>
+          </div>
+          <div class="avw-ws">
+            <div class="avw-ws-title">⚙ Prod workspace</div>
+            <div class="avw-ws-item">sp-etl-pipeline</div>
+            <div class="avw-ws-item">group: data-eng</div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">Account owns identities — workspaces borrow them</p>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Mental Model — The Building Analogy</strong>
+      The <strong>account</strong> is the building's security desk — master list of everyone, organized into departments. <strong>Workspaces</strong> are floors with badge readers. <strong>Workspace-local groups</strong> are informal teams on one floor that security doesn't recognize.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — Users</div>
+    <h2>Users — Human Identities</h2>
+    <div class="divider"></div>
+    <p>A user is a human identity represented by an email address. When someone logs into Databricks through a browser, runs a CLI command, or opens a notebook in VS Code — they're operating as a user.</p>
+
+    <h3>How users get into Databricks</h3>
+    <p>There are four pathways for a user to enter the system:</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">User Provisioning Pathways</div>
+      <div class="sso-flow">
+        <div class="sso-step">
+          <div class="sso-line-col">
+            <div class="sso-num" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7;">1</div>
+            <div class="sso-vline"></div>
+          </div>
+          <div class="sso-content">
+            <h4>SCIM provisioning (recommended)</h4>
+            <p>IdP pushes user records to Databricks automatically. Handles adds, removes, and group memberships.</p>
+          </div>
+        </div>
+        <div class="sso-step">
+          <div class="sso-line-col">
+            <div class="sso-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">2</div>
+            <div class="sso-vline"></div>
+          </div>
+          <div class="sso-content">
+            <h4>Just-In-Time (JIT) provisioning</h4>
+            <p>User logs in via SSO for the first time → account auto-created. No group sync, no deactivation.</p>
+          </div>
+        </div>
+        <div class="sso-step">
+          <div class="sso-line-col">
+            <div class="sso-num" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;">3</div>
+            <div class="sso-vline"></div>
+          </div>
+          <div class="sso-content">
+            <h4>Manual creation</h4>
+            <p>Admin creates user through the console or API. Fine for small teams, doesn't scale.</p>
+          </div>
+        </div>
+        <div class="sso-step">
+          <div class="sso-line-col">
+            <div class="sso-num" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#c4b5fd;">4</div>
+          </div>
+          <div class="sso-content">
+            <h4>Workspace-level addition (auto-syncs up)</h4>
+            <p>Adding a user at the workspace level auto-creates the account-level identity ("bubble up" behavior).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>User properties that matter</h3>
+    <ul class="clean">
+      <li><strong>Email address</strong> — primary identifier, must match your IdP</li>
+      <li><strong>Active / deactivated</strong> — deactivation preserves all permissions and ownership (reversible); deletion is permanent</li>
+      <li><strong>Admin roles</strong> — account admin, workspace admin, or neither</li>
+      <li><strong>Entitlements</strong> — binary permissions: workspace-access, sql-access, cluster-create</li>
+      <li><strong>Group memberships</strong> — how most permissions should be inherited</li>
+    </ul>
+
+    <h3>Deactivation vs deletion</h3>
+    <table>
+      <thead><tr><th>Action</th><th>Login</th><th>Permissions</th><th>Groups</th><th>Ownership</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Deactivate</td>
+          <td class="no-td">✗ Blocked</td>
+          <td class="yes-td">✓ Preserved</td>
+          <td class="yes-td">✓ Preserved</td>
+          <td class="yes-td">✓ Preserved</td>
+        </tr>
+        <tr>
+          <td>Delete</td>
+          <td class="no-td">✗ Blocked</td>
+          <td class="no-td">✗ Lost</td>
+          <td class="no-td">✗ Removed</td>
+          <td class="no-td">✗ Orphaned</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box green">
+      <strong>Design Principle</strong>
+      Users are for <strong>interactive work</strong> — notebooks, queries, dashboards. Users should <strong>not</strong> run production workloads. If a user leaves and their account is deactivated, any job running under their identity breaks.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — Service Principals</div>
+    <h2>Service Principals — Machine Identities</h2>
+    <div class="divider"></div>
+    <p>A service principal is a non-human identity for programmatic access — pipelines, CI/CD, scheduled jobs, Databricks Apps. They authenticate via OAuth client credentials or PATs, never through a browser login.</p>
+
+    <h3>Why service principals exist</h3>
+    <div class="compare-grid">
+      <div class="cg-card cg-user">
+        <div class="cg-icon">🛡</div>
+        <div class="cg-title" style="color:#67e8f9;">Resilience</div>
+        <ul class="cg-checks">
+          <li class="yes">✓ Personnel changes don't</li>
+          <li class="yes">  break production jobs</li>
+          <li class="yes">✓ Lifecycle independent</li>
+          <li class="yes">  of any human</li>
+        </ul>
+      </div>
+      <div class="cg-card cg-sp">
+        <div class="cg-icon">🎯</div>
+        <div class="cg-title" style="color:#fcd34d;">Least Privilege</div>
+        <ul class="cg-checks">
+          <li class="yes">✓ Exact permissions needed</li>
+          <li class="yes">✓ No permission accumulation</li>
+          <li class="yes">✓ Scoped to specific tables</li>
+          <li class="yes">  and warehouses</li>
+        </ul>
+      </div>
+      <div class="cg-card cg-grp">
+        <div class="cg-icon">🔍</div>
+        <div class="cg-title" style="color:#c4b5fd;">Auditability</div>
+        <ul class="cg-checks">
+          <li class="yes">✓ Actions attributed to a</li>
+          <li class="yes">  named purpose-specific ID</li>
+          <li class="yes">✓ "sp-etl-pipeline" not</li>
+          <li class="yes">  "alice's notebook"</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Types of service principals</h3>
+    <table>
+      <thead><tr><th>Type</th><th>Auth Methods</th><th>Access Azure?</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Databricks managed</strong></td>
+          <td>Databricks OAuth, PAT</td>
+          <td class="no-td">✗ No</td>
+          <td>Databricks-only automation</td>
+        </tr>
+        <tr>
+          <td><strong>Entra ID managed</strong> (Azure)</td>
+          <td>Databricks OAuth, Entra ID tokens</td>
+          <td class="yes-td">✓ Yes</td>
+          <td>Cross-platform (Databricks + Azure)</td>
+        </tr>
+        <tr>
+          <td><strong>System / app SPs</strong></td>
+          <td>Internal only</td>
+          <td class="partial-td">~ N/A</td>
+          <td>Databricks internal services (auto-created)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Service principal lifecycle</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-title">SP Lifecycle — 5 Steps to Production-Ready</div>
+      <div class="lifecycle">
+        <div class="lc-step">
+          <div class="lc-circle lc-create">🔨</div>
+          <div class="lc-text">Create<br>at account level</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-circle lc-assign">📌</div>
+          <div class="lc-text">Assign<br>to workspace(s)</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-circle lc-secret">🔐</div>
+          <div class="lc-text">Generate<br>OAuth secret</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-circle lc-grant">🎫</div>
+          <div class="lc-text">Grant<br>permissions</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-circle lc-role">⚠</div>
+          <div class="lc-text">Assign<br>Manager + User</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 20px; font-family: 'DM Mono', monospace;">Step 5 is the most commonly missed — Manager ≠ User role</p>
+    </div>
+
+    <div class="info-box red">
+      <strong>⚠ The Manager vs User Role Gotcha</strong>
+      The SP creator gets <strong>Manager</strong> automatically (can configure, generate secrets). But <strong>User</strong> must be granted separately (needed to set a job's "Run As" to this SP). Without the User role, you'll get a permission error when trying to run jobs as the SP.
+    </div>
+
+    <h3>User vs service principal comparison</h3>
+    <table>
+      <thead><tr><th>Aspect</th><th>User</th><th>Service Principal</th></tr></thead>
+      <tbody>
+        <tr><td>Represents</td><td>A human</td><td>A tool, pipeline, or app</td></tr>
+        <tr><td>Authenticates via</td><td>SSO, OAuth U2M</td><td>OAuth M2M, PAT</td></tr>
+        <tr><td>Can log into UI</td><td class="yes-td">✓ Yes</td><td class="no-td">✗ No</td></tr>
+        <tr><td>Recommended for jobs</td><td class="no-td">✗ No</td><td class="yes-td">✓ Yes ("Run As")</td></tr>
+        <tr><td>Synced via SCIM</td><td class="yes-td">✓ Yes</td><td class="no-td">✗ No</td></tr>
+        <tr><td>Affected by SSO outage</td><td class="yes-td">✓ Yes</td><td class="no-td">✗ No</td></tr>
+        <tr><td>Has email address</td><td class="yes-td">✓ Required</td><td class="no-td">✗ Optional name</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — Groups</div>
+    <h2>Groups — Permission Containers</h2>
+    <div class="divider"></div>
+    <p>A group is a named collection of users, service principals, and other groups (nesting). Groups are the primary vehicle for assigning permissions at scale. Grant to a group once — every member inherits.</p>
+
+    <h3>Account groups vs workspace-local groups</h3>
+    <p>This distinction is the <strong>most common source of confusion and bugs</strong> in Databricks identity management.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Account Groups vs Workspace-Local Groups</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 640px; margin: 0 auto;">
+        <div style="border-radius: 10px; padding: 18px; background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2);">
+          <div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #6ee7b7; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">✓ Account groups</div>
+          <ul class="cg-checks">
+            <li class="yes">✓ Assign to any workspace</li>
+            <li class="yes">✓ Use in Unity Catalog GRANTs</li>
+            <li class="yes">✓ Span multiple workspaces</li>
+            <li class="yes">✓ Visible in account console</li>
+            <li class="yes">✓ Work with account SCIM</li>
+          </ul>
+          <div style="margin-top: 12px; font-family: 'DM Mono', monospace; font-size: 10px; color: #6ee7b7; text-align: center;">RECOMMENDED</div>
+        </div>
+        <div style="border-radius: 10px; padding: 18px; background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2);">
+          <div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #fca5a5; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">✗ Workspace-local groups</div>
+          <ul class="cg-checks">
+            <li class="no">✗ Trapped in one workspace</li>
+            <li class="no">✗ Cannot use in UC GRANTs</li>
+            <li class="no">✗ Invisible to other workspaces</li>
+            <li class="no">✗ Not in account console</li>
+            <li class="no">✗ Conflict with account SCIM</li>
+          </ul>
+          <div style="margin-top: 12px; font-family: 'DM Mono', monospace; font-size: 10px; color: #fca5a5; text-align: center;">LEGACY — MIGRATE AWAY</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box orange">
+      <strong>⚠ The GRANT Failure Scenario</strong>
+      You run: <code>GRANT SELECT ON CATALOG gold TO `engineering`</code><br>
+      If <code>engineering</code> is a workspace-local group → <strong>ERROR: group not recognized</strong><br>
+      If <code>engineering</code> is an account group → <strong>works across all workspaces</strong>
+    </div>
+
+    <h3>Group nesting</h3>
+    <p>Groups can contain other groups, enabling hierarchical permission structures. A GRANT to the parent flows down to all nested members.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Nested Group Hierarchy — Inheritance in Action</div>
+      <div class="nest-outer">
+        <div class="nest-label" style="color: #c4b5fd;">👥 data-platform (parent group)</div>
+        <div class="nest-child" style="border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.04);">
+          <div class="nest-child-title" style="color: #67e8f9;">👥 data-engineers</div>
+          <div class="nest-member">👤 alice@company.com</div>
+          <div class="nest-member">👤 bob@company.com</div>
+          <div class="nest-member">🤖 sp-etl-pipeline</div>
+        </div>
+        <div class="nest-child" style="border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.04);">
+          <div class="nest-child-title" style="color: #fcd34d;">👥 data-analysts</div>
+          <div class="nest-member">👤 charlie@company.com</div>
+          <div class="nest-member">👤 diana@company.com</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">GRANT to data-platform → inherited by all nested members</p>
+    </div>
+
+    <h3>Group design principles</h3>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Reflect function, not hierarchy</div>
+      <p style="margin:0; font-size:13px;"><code>data-engineers</code> is better than <code>vp-johns-team</code> — function-based groups describe stable access patterns, org-chart groups change constantly.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span> Create groups for ownership</div>
+      <p style="margin:0; font-size:13px;">Transfer Unity Catalog object ownership to groups like <code>gold-schema-owners</code>. If a human owner leaves, ownership must be reassigned manually. Group ownership survives personnel changes.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔄</span> Manage groups in your IdP</div>
+      <p style="margin:0; font-size:13px;">If SCIM manages your groups, never manually add users to Databricks groups — the next sync will overwrite your changes. Your IdP is the source of truth.</p>
+    </div>
+
+    <h3>Default groups</h3>
+    <ul class="clean">
+      <li><strong><code>admins</code></strong> — built-in, cannot be deleted. Members = workspace admins.</li>
+      <li><strong><code>users</code></strong> — implicit, contains all users assigned to the workspace.</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Federation</div>
+    <h2>Identity Federation</h2>
+    <div class="divider"></div>
+    <p>Identity federation is the mechanism connecting the two tiers. When enabled (default since Nov 2023), account-level identities can be assigned to workspaces without being re-created. One identity definition → multiple workspace assignments.</p>
+
+    <h3>How it works in practice</h3>
+    <ul class="clean">
+      <li>Configure SCIM once at the account level — syncs all users and groups from your IdP</li>
+      <li>For each workspace, selectively assign which identities have access</li>
+      <li>A data engineer gets <code>dev</code> + <code>staging</code>; an analyst gets only <code>analytics</code></li>
+      <li>Same user, same email, same group memberships — everywhere in Databricks</li>
+    </ul>
+
+    <h3>The "bubble up" behavior</h3>
+    <p>What happens when identities are added at the workspace level instead of the account?</p>
+
+    <table>
+      <thead><tr><th>Added at workspace</th><th>Bubbles to account?</th><th>Consequence</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>User</td>
+          <td class="yes-td">✓ Yes</td>
+          <td>Auto-creates account-level identity</td>
+        </tr>
+        <tr>
+          <td>Service principal</td>
+          <td class="yes-td">✓ Yes</td>
+          <td>Auto-creates account-level identity</td>
+        </tr>
+        <tr>
+          <td>Group</td>
+          <td class="no-td">✗ No</td>
+          <td>Stays workspace-local — can't use in UC</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box red">
+      <strong>Critical Asymmetry</strong>
+      Users and service principals bubble up from workspace to account. <strong>Groups do NOT.</strong> This asymmetry is the cause of many permission problems. Always create groups at the account level.
+    </div>
+
+    <h3>How identities connect to the platform</h3>
+    <div class="diagram-wrap">
+      <div class="diagram-title">Identity → Every Platform Layer</div>
+      <div class="flow-row" style="flex-wrap: wrap; gap: 8px;">
+        <div class="flow-box fb-user" style="min-width: 120px;">
+          <div class="fb-icon">🔑</div>
+          <div>Authentication</div>
+          <div class="fb-label">SSO, OAuth, PAT</div>
+        </div>
+        <div class="flow-box fb-sp" style="min-width: 120px;">
+          <div class="fb-icon">⚙</div>
+          <div>Workspace Auth</div>
+          <div class="fb-label">Roles, ACLs</div>
+        </div>
+        <div class="flow-box fb-group" style="min-width: 120px;">
+          <div class="fb-icon">🏛</div>
+          <div>Unity Catalog</div>
+          <div class="fb-label">GRANT / REVOKE</div>
+        </div>
+        <div class="flow-box fb-ws" style="min-width: 120px;">
+          <div class="fb-icon">📋</div>
+          <div>Audit Logs</div>
+          <div class="fb-label">Who did what</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">Only account-level identities work in Unity Catalog GRANTs</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Pitfalls</div>
+    <h2>Common Misconceptions</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "Service principals are just for Azure"</div>
+      <p style="margin:0; font-size:13px;">SPs exist on all three clouds (AWS, Azure, GCP). Azure has the additional Entra ID managed option, but Databricks-managed SPs work identically everywhere.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "SCIM handles service principals"</div>
+      <p style="margin:0; font-size:13px;">It does not. SCIM syncs users and groups only. SPs must be created separately via console, API, or Terraform.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "Deactivating a user deletes their permissions"</div>
+      <p style="margin:0; font-size:13px;">Deactivation preserves everything — permissions, ownership, group memberships. Reactivation restores full access. Deletion is permanent.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "The admins group = account admins"</div>
+      <p style="margin:0; font-size:13px;">The <code>admins</code> group in a workspace grants <strong>workspace admin</strong>. Account admin is a separate role at the account level. A user can be one without the other.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">❌</span> "If I add a group at workspace level, it works like account groups"</div>
+      <p style="margin:0; font-size:13px;">Workspace-local groups look like they work — until you try to use them in Unity Catalog. They fail silently in GRANT statements. Always create groups at the account level.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Summary</div>
+    <h2>Key Takeaways</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏛</span> Two-tier architecture</div>
+      <p style="margin:0; font-size:13px;">Account (top tier) holds all identities centrally. Workspaces (bottom tier) borrow them via identity federation. Never manage identities at the workspace level.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Users = interactive work only</div>
+      <p style="margin:0; font-size:13px;">Users are for notebooks, queries, and dashboards. Never run production workloads under a human identity — use service principals instead.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🤖</span> Service principals = production workloads</div>
+      <p style="margin:0; font-size:13px;">Resilient to personnel changes, scoped to least privilege, and auditable. The "Run As" pattern is how production jobs should execute.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span> Account groups only</div>
+      <p style="margin:0; font-size:13px;">Always create groups at the account level. Workspace-local groups cannot be used in Unity Catalog GRANTs — this is a hard constraint, not a recommendation.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 1</div>
+    <ul>
+      <li>What's the difference between the account level and the workspace level?</li>
+      <li>Why should production jobs run under a service principal, not a user?</li>
+      <li>What's the difference between an account group and a workspace-local group?</li>
+      <li>If you add a user at the workspace level, what happens at the account level?</li>
+      <li>What happens if you add a group at the workspace level?</li>
+      <li>What's the difference between SP Manager and SP User roles?</li>
+      <li>Can SCIM manage service principals?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 2: Identity Provisioning — SSO, SCIM & JIT</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4 — Workspace Authorization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.partial-td { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── CHECKPOINT ── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* ── NAV BAR ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* ── PILLAR DIAGRAM ── */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0 auto;
+  }
+  .pillar {
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+    border: 1px solid;
+  }
+  .pillar-icon { font-size: 28px; margin-bottom: 10px; }
+  .pillar-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .pillar-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .pillar-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .p-admin   { background: rgba(239,68,68,0.08);   border-color: rgba(239,68,68,0.3); }
+  .p-admin .pillar-name, .p-admin .pillar-tag { color: #fca5a5; }
+  .p-ent     { background: rgba(245,158,11,0.08);  border-color: rgba(245,158,11,0.3); }
+  .p-ent .pillar-name, .p-ent .pillar-tag { color: #fcd34d; }
+  .p-acl     { background: rgba(16,185,129,0.08);  border-color: rgba(16,185,129,0.3); }
+  .p-acl .pillar-name, .p-acl .pillar-tag { color: #6ee7b7; }
+
+  .pillar-arrow {
+    text-align: center;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin: 14px 0 4px;
+  }
+
+  /* ── ADMIN HIERARCHY DIAGRAM ── */
+  .admin-hier {
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px;
+    padding: 18px;
+    background: rgba(59,130,246,0.04);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .admin-hier-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .admin-row {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .admin-icon { font-size: 18px; }
+  .admin-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fca5a5;
+  }
+  .admin-scope {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .admin-meta {
+    background: rgba(139,92,246,0.08);
+    border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .admin-meta .admin-name { color: #c4b5fd; }
+  .admin-ws-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .admin-ws {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .admin-ws .admin-name { color: #6ee7b7; font-size: 12px; }
+  .admin-ws .admin-scope { font-size: 9px; }
+
+  /* ── ENTITLEMENT GRID ── */
+  .ent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .ent-card {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .ent-key {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #fcd34d;
+    background: rgba(245,158,11,0.12);
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .ent-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ent-status {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .ent-needed { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .ent-narrow { background: rgba(239,68,68,0.12); color: #fca5a5; }
+
+  /* ── ACL TIER DIAGRAM ── */
+  .tier-stack {
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .tier {
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid;
+  }
+  .tier-level {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    width: 130px;
+  }
+  .tier-desc {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+  }
+  .tier-1 { background: rgba(100,116,139,0.1); border-color: rgba(100,116,139,0.3); }
+  .tier-1 .tier-level { color: #94a3b8; }
+  .tier-2 { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+  .tier-2 .tier-level { color: #93c5fd; }
+  .tier-3 { background: rgba(6,182,212,0.1); border-color: rgba(6,182,212,0.3); }
+  .tier-3 .tier-level { color: #67e8f9; }
+  .tier-4 { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); }
+  .tier-4 .tier-level { color: #c4b5fd; }
+
+  .tier-obj-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tier-tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: #93c5fd;
+  }
+
+  /* ── INTERSECTION DIAGRAM ── */
+  .layers-stack {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .layer-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 80px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid;
+  }
+  .layer-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .layer-check {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .layer-mark {
+    text-align: center;
+    font-size: 18px;
+  }
+  .l-admin { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.2); }
+  .l-admin .layer-name { color: #fca5a5; }
+  .l-ent { background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.2); }
+  .l-ent .layer-name { color: #fcd34d; }
+  .l-acl { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.2); }
+  .l-acl .layer-name { color: #6ee7b7; }
+  .yes-mark { color: var(--green); }
+  .no-mark { color: var(--red); }
+
+  .layer-result {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 8px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #6ee7b7;
+  }
+  .layer-result.fail {
+    background: rgba(239,68,68,0.08);
+    border-color: rgba(239,68,68,0.3);
+    color: #fca5a5;
+  }
+
+  /* ── DIAGNOSTIC FLOW ── */
+  .flow-tree {
+    max-width: 560px;
+    margin: 0 auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .flow-node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px 0;
+    color: #cbd5e1;
+  }
+  .flow-q {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59,130,246,0.3);
+    color: #93c5fd;
+    font-weight: 500;
+  }
+  .flow-fix {
+    background: rgba(245,158,11,0.08);
+    border-color: rgba(245,158,11,0.3);
+    color: #fcd34d;
+    margin-left: 24px;
+    font-size: 11px;
+  }
+  .flow-end {
+    background: rgba(16,185,129,0.1);
+    border-color: rgba(16,185,129,0.3);
+    color: #6ee7b7;
+    text-align: center;
+    font-weight: 500;
+  }
+  .flow-arrow-down {
+    text-align: center;
+    color: var(--dim);
+    font-size: 12px;
+    padding: 2px 0;
+  }
+
+  /* ── PRINCIPAL CHOICE ── */
+  .principal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .principal-card {
+    border-radius: 10px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1px solid;
+  }
+  .pc-icon { font-size: 24px; margin-bottom: 8px; }
+  .pc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .pc-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: var(--muted);
+  }
+  .pc-list {
+    text-align: left;
+    list-style: none;
+    margin-top: 10px;
+  }
+  .pc-list li {
+    font-size: 11px;
+    padding: 3px 0;
+    color: var(--muted);
+  }
+  .pc-list .yes { color: var(--green); }
+  .pc-list .no { color: var(--red); }
+  .pc-user { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25); }
+  .pc-user .pc-title { color: #fca5a5; }
+  .pc-sp { background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.25); }
+  .pc-sp .pc-title { color: #fcd34d; }
+  .pc-grp { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.25); }
+  .pc-grp .pc-title { color: #6ee7b7; }
+  .pc-best {
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 3px 0;
+  }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 4</div>
+  <h1>Workspace Authorization<br>Admin Roles · Entitlements · ACLs</h1>
+  <p>Once a principal is authenticated, what can they actually <em>do</em> inside a workspace? Three layered systems control the answer — and they compose intersectively.</p>
+  <div>
+    <span class="pill pill-purple">👑 Admin Roles</span>
+    <span class="pill pill-cyan">🎟 Entitlements</span>
+    <span class="pill pill-blue">🔒 ACLs</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Authn → Authz</div>
+        <div class="toc-item"><span>02</span>Three Pillars</div>
+        <div class="toc-item"><span>03</span>Admin Roles</div>
+        <div class="toc-item"><span>04</span>Entitlements</div>
+        <div class="toc-item"><span>05</span>ACLs</div>
+        <div class="toc-item"><span>06</span>Layer Interaction</div>
+        <div class="toc-item"><span>07</span>Principal Choice</div>
+        <div class="toc-item"><span>08</span>Run As Pattern</div>
+        <div class="toc-item"><span>09</span>Least Privilege</div>
+        <div class="toc-item"><span>10</span>Failure Modes</div>
+        <div class="toc-item"><span>11</span>Boundaries</div>
+        <div class="toc-item"><span>12</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Authentication to Authorization</div>
+    <h2>A New Question</h2>
+    <div class="divider"></div>
+    <p>Modules 1–3 answered <em>"who are you and how do you prove it?"</em> — that is authentication. This module answers a fundamentally different question: <strong>"now that we know who you are, what are you allowed to do?"</strong> That is <strong>authorization</strong>, and it is a separate system with its own rules and surfaces.</p>
+    <p>The most important conceptual move here: Databricks does not have <em>one</em> authorization system — it has <em>several</em>, layered. <strong>Workspace authorization</strong> (this module) governs workspace objects. <strong>Unity Catalog authorization</strong> (Module 5) governs data. They are independent.</p>
+
+    <div class="info-box blue">
+      <strong>Key Mental Model</strong>
+      A user can have full admin rights over a notebook and zero access to the data the notebook reads. Workspace authorization governs <em>workspace objects</em>; data authorization is a different layer entirely.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Three Pillars</div>
+    <h2>The Three Layers of Workspace Authz</h2>
+    <div class="divider"></div>
+    <p>Workspace authorization rests on three distinct mechanisms, each operating at a different level of granularity. Understanding which pillar to reach for in a given situation is the foundation of effective access design.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Three Pillars — From Coarse to Fine</div>
+      <div class="pillars">
+        <div class="pillar p-admin">
+          <div class="pillar-icon">👑</div>
+          <div class="pillar-name">Admin Roles</div>
+          <div class="pillar-tag">Coarsest</div>
+          <div class="pillar-desc">Blanket grants over a scope: account, workspace, or metastore. Few principals; high power.</div>
+        </div>
+        <div class="pillar p-ent">
+          <div class="pillar-icon">🎟</div>
+          <div class="pillar-name">Entitlements</div>
+          <div class="pillar-tag">Middle</div>
+          <div class="pillar-desc">Workspace-scoped feature flags. Binary: on or off. Gate categories of capability.</div>
+        </div>
+        <div class="pillar p-acl">
+          <div class="pillar-icon">🔒</div>
+          <div class="pillar-name">ACLs</div>
+          <div class="pillar-tag">Finest</div>
+          <div class="pillar-desc">Per-object permissions on individual assets. Tiered levels (CAN VIEW → CAN MANAGE).</div>
+        </div>
+      </div>
+      <div class="pillar-arrow">↓ all three apply intersectively ↓</div>
+      <div style="text-align:center; font-size: 12px; color: var(--muted); padding-top: 8px;">
+        Effective access = <strong style="color: #93c5fd;">admin scope</strong> ∩ <strong style="color: #fcd34d;">entitlements</strong> ∩ <strong style="color: #6ee7b7;">ACLs</strong>
+      </div>
+    </div>
+
+    <p>The layers <strong>compose</strong>. To run a notebook on a cluster, you typically need <code style="font-family: 'DM Mono', monospace; color: #fcd34d;">workspace-access</code> (entitlement), <code style="font-family: 'DM Mono', monospace; color: #6ee7b7;">CAN ATTACH TO</code> on the cluster (ACL), and <code style="font-family: 'DM Mono', monospace; color: #6ee7b7;">CAN RUN</code> on the notebook (ACL). If any one is missing, the operation fails.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — Admin Roles</div>
+    <h2>The Power Tier</h2>
+    <div class="divider"></div>
+    <p>Admin roles are the highest-privilege grants in Databricks. They are intended for the small number of people responsible for managing identity, billing, infrastructure, and governance — not for everyday users. Three roles, each at a different scope.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Admin Role Scope — Independent, Not Hierarchical</div>
+      <div class="admin-hier">
+        <div class="admin-hier-label" style="color: var(--accent);">📦 Account scope</div>
+        <div class="admin-row">
+          <div class="admin-icon">👑</div>
+          <div class="admin-name">Account Admin</div>
+          <div class="admin-scope">identity · billing · workspaces · metastores</div>
+        </div>
+        <div class="admin-meta">
+          <div class="admin-icon">📚</div>
+          <div class="admin-name">Metastore Admin (optional)</div>
+          <div class="admin-scope">catalogs · external locs · credentials</div>
+        </div>
+        <div class="admin-hier-label" style="color: var(--green); margin-top: 16px;">⚙ Workspace scope</div>
+        <div class="admin-ws-row">
+          <div class="admin-ws">
+            <div class="admin-icon">🛠</div>
+            <div class="admin-name">WS Admin · Dev</div>
+            <div class="admin-scope">ACLs · ent</div>
+          </div>
+          <div class="admin-ws">
+            <div class="admin-icon">🛠</div>
+            <div class="admin-name">WS Admin · Prod</div>
+            <div class="admin-scope">ACLs · ent</div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">No implicit upgrade between scopes — each role granted explicitly</p>
+    </div>
+
+    <h3>Account Admin</h3>
+    <ul class="clean">
+      <li>Most powerful role — manages identity, billing, workspaces, metastores account-wide</li>
+      <li>Recommended count: <strong>2–3 humans</strong> + 1–2 emergency access accounts (Module 2)</li>
+      <li>Should be human users, not service principals — admin power is rarely needed by automation</li>
+      <li>Not automatically a workspace admin of every workspace — must self-grant if needed</li>
+    </ul>
+
+    <h3>Workspace Admin</h3>
+    <ul class="clean">
+      <li>Scoped to a single workspace — can manage entitlements, ACLs, users, settings within</li>
+      <li>Implemented as membership in the built-in <code style="color: #fcd34d; font-family: 'DM Mono', monospace;">admins</code> group of each workspace</li>
+      <li>Right role for team leads, platform engineers, per-environment operators</li>
+      <li>Each workspace has independent admins — dev admins ≠ prod admins</li>
+    </ul>
+
+    <h3>Metastore Admin</h3>
+    <ul class="clean">
+      <li>Optional role specific to Unity Catalog governance — many orgs leave it unassigned</li>
+      <li>Manages catalogs, external locations, storage credentials at the metastore level</li>
+      <li>Best assigned to a <strong>group</strong> (e.g., <code style="color: #c4b5fd; font-family: 'DM Mono', monospace;">data-governance</code>) — survives personnel changes</li>
+    </ul>
+
+    <div class="info-box red">
+      <strong>⚠ Independence Matters</strong>
+      Account admin power does NOT implicitly grant workspace admin power, and workspace admin does NOT grant metastore admin. Roles are independent. A principal can hold any combination — each granted explicitly.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — Entitlements</div>
+    <h2>Workspace-Scoped Capabilities</h2>
+    <div class="divider"></div>
+    <p>Entitlements are <strong>binary feature flags</strong> assigned to principals within a specific workspace. A principal either has an entitlement or does not — no levels, no tiers. They gate <em>categories</em> of capability, sitting between admin roles (which gate everything) and ACLs (which gate specific objects).</p>
+
+    <p>When a principal lacks an entitlement, no amount of ACL grants can compensate. Granting <code style="color: #6ee7b7; font-family: 'DM Mono', monospace;">CAN MANAGE</code> on a SQL warehouse is meaningless if the principal lacks <code style="color: #fcd34d; font-family: 'DM Mono', monospace;">databricks-sql-access</code> — they cannot use SQL warehouses at all.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Four Core Entitlements</div>
+      <div class="ent-grid">
+        <div class="ent-card">
+          <div class="ent-key">workspace-access</div>
+          <div class="ent-desc">The most fundamental entitlement. Without it, the principal cannot enter the workspace at all, regardless of any other permissions.</div>
+          <div class="ent-status ent-needed">Needed for everyone</div>
+        </div>
+        <div class="ent-card">
+          <div class="ent-key">databricks-sql-access</div>
+          <div class="ent-desc">Grants access to SQL warehouses, the SQL editor, dashboards, and queries. No SQL features without it — even with warehouse ACLs.</div>
+          <div class="ent-status ent-needed">Needed for SQL work</div>
+        </div>
+        <div class="ent-card">
+          <div class="ent-key">allow-cluster-create</div>
+          <div class="ent-desc">Allows creating new all-purpose clusters. Has cost implications — broad grants lead to cluster sprawl. Use shared clusters where possible.</div>
+          <div class="ent-status ent-narrow">Grant narrowly</div>
+        </div>
+        <div class="ent-card">
+          <div class="ent-key">allow-instance-pool-create</div>
+          <div class="ent-desc">Allows creating instance pools (pre-provisioned cloud VMs for fast cluster startup). Cost-implication; reserve for platform admins.</div>
+          <div class="ent-status ent-narrow">Platform admins only</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Diagnosing Missing Entitlements</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Symptom</th>
+          <th>Likely Missing Entitlement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Cannot log into workspace at all</td><td><code style="color: #fcd34d;">workspace-access</code></td></tr>
+        <tr><td>Cannot see SQL editor or warehouses</td><td><code style="color: #fcd34d;">databricks-sql-access</code></td></tr>
+        <tr><td>"Create cluster" button disabled</td><td><code style="color: #fcd34d;">allow-cluster-create</code></td></tr>
+        <tr><td>API call to create instance pool returns 403</td><td><code style="color: #fcd34d;">allow-instance-pool-create</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box green">
+      <strong>Best Practice — Group-Based Entitlements</strong>
+      Define a group like <code style="color:#6ee7b7;">data-analysts</code> with <code style="color:#fcd34d;">workspace-access</code> + <code style="color:#fcd34d;">databricks-sql-access</code>. Define <code style="color:#6ee7b7;">data-engineers</code> with those plus <code style="color:#fcd34d;">allow-cluster-create</code>. New team members inherit the right entitlements simply by joining the right group in your IdP.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — ACLs</div>
+    <h2>Per-Object Permissions</h2>
+    <div class="divider"></div>
+    <p>An ACL (Access Control List) is an attachment to a specific workspace object listing which principals have which permission level on it. Every notebook, cluster, job, SQL warehouse, repo, experiment, and model has its own ACL. ACLs are the permissions surface you interact with constantly.</p>
+
+    <p><strong>Permissions are properties of the object, not the principal.</strong> Asking "what can Alice do?" requires checking every object's ACL. There's no single "Alice's permissions" page. The system is object-centric — opposite of entitlements which are principal-centric.</p>
+
+    <h3>Permission Tiers</h3>
+    <p>ACLs use a tiered model. Each higher tier includes the capabilities of the lower tiers, plus more. The pattern is consistent across object types so intuition transfers.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Notebook Permissions — Canonical Tier Model</div>
+      <div class="tier-obj-tabs">
+        <div class="tier-tab" style="background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #c4b5fd;">📓 Notebook</div>
+      </div>
+      <div class="tier-stack">
+        <div class="tier tier-1">
+          <div class="tier-level">CAN READ</div>
+          <div class="tier-desc">View notebook content and outputs. Cannot run cells or edit.</div>
+        </div>
+        <div class="tier tier-2">
+          <div class="tier-level">CAN RUN</div>
+          <div class="tier-desc">Read + execute cells (using a cluster they can attach to).</div>
+        </div>
+        <div class="tier tier-3">
+          <div class="tier-level">CAN EDIT</div>
+          <div class="tier-desc">Run + modify cells, comments, and notebook structure.</div>
+        </div>
+        <div class="tier tier-4">
+          <div class="tier-level">CAN MANAGE</div>
+          <div class="tier-desc">Edit + delete the notebook + modify its ACL (delegate access).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Cluster Permissions</div>
+      <div class="tier-obj-tabs">
+        <div class="tier-tab" style="background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d;">🖥 Cluster</div>
+      </div>
+      <div class="tier-stack">
+        <div class="tier tier-1">
+          <div class="tier-level">CAN ATTACH TO</div>
+          <div class="tier-desc">Attach a notebook or job to use compute. Cannot start, stop, or modify.</div>
+        </div>
+        <div class="tier tier-2">
+          <div class="tier-level">CAN RESTART</div>
+          <div class="tier-desc">Attach + restart, start, stop the cluster.</div>
+        </div>
+        <div class="tier tier-3">
+          <div class="tier-level">CAN MANAGE</div>
+          <div class="tier-desc">Restart + modify config, libraries, and ACL.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Job Permissions</div>
+      <div class="tier-obj-tabs">
+        <div class="tier-tab" style="background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #6ee7b7;">⚙ Job</div>
+      </div>
+      <div class="tier-stack">
+        <div class="tier tier-1">
+          <div class="tier-level">CAN VIEW</div>
+          <div class="tier-desc">See job exists, view run history and config.</div>
+        </div>
+        <div class="tier tier-2">
+          <div class="tier-level">CAN MANAGE RUN</div>
+          <div class="tier-desc">View + trigger runs and cancel running runs.</div>
+        </div>
+        <div class="tier tier-3">
+          <div class="tier-level">CAN MANAGE</div>
+          <div class="tier-desc">Full control. Multiple principals can hold this level.</div>
+        </div>
+        <div class="tier tier-4">
+          <div class="tier-level">IS OWNER</div>
+          <div class="tier-desc">Exclusive — exactly one owner. The identity the job runs as by default.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">SQL Warehouse Permissions</div>
+      <div class="tier-obj-tabs">
+        <div class="tier-tab" style="background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.3); color: #67e8f9;">🔍 SQL Warehouse</div>
+      </div>
+      <div class="tier-stack">
+        <div class="tier tier-1">
+          <div class="tier-level">CAN USE</div>
+          <div class="tier-desc">Submit queries to the warehouse.</div>
+        </div>
+        <div class="tier tier-2">
+          <div class="tier-level">CAN MONITOR</div>
+          <div class="tier-desc">Use + query history and warehouse health metrics.</div>
+        </div>
+        <div class="tier tier-3">
+          <div class="tier-level">CAN MANAGE</div>
+          <div class="tier-desc">Monitor + start/stop, modify config, modify ACL.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Folder Inheritance</h3>
+    <p>Notebooks and repos live in a folder hierarchy. ACLs on folders are <strong>inherited</strong> by their contents unless overridden. Set permissions at the folder level rather than per-notebook — a folder <code style="color: #93c5fd; font-family: 'DM Mono', monospace;">/Shared/Engineering/</code> with CAN EDIT for <code style="color: #6ee7b7; font-family: 'DM Mono', monospace;">data-engineers</code> automatically grants CAN EDIT on every notebook within it.</p>
+
+    <h3>The Owner Concept</h3>
+    <ul class="clean">
+      <li>Most workspace objects have an <strong>owner</strong> — typically the creator</li>
+      <li>Ownership confers full permissions automatically and cannot be revoked through normal ACL operations</li>
+      <li>For jobs, the owner is the <strong>default Run As identity</strong></li>
+      <li>When an owner leaves the company and is deactivated, jobs running as them <strong>fail</strong></li>
+      <li>Production objects should be owned by service principals, not humans</li>
+    </ul>
+
+    <div class="info-box orange">
+      <strong>Manage ACLs in Code</strong>
+      For production workspaces, manage ACLs through Terraform or the Permissions API — not click-ops. The consequences of mismanaged ACLs (exposed credentials, locked-out jobs) justify code-as-truth discipline.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Layer Interaction</div>
+    <h2>How the Three Layers Compose</h2>
+    <div class="divider"></div>
+    <p>The most common confusion in workspace authorization is the interaction between admin roles, entitlements, and ACLs. The system is <strong>additive within a layer</strong> but <strong>intersective across layers</strong>. Every applicable layer must permit the action — the operation fails if any one is missing.</p>
+
+    <p>Concrete example: data analyst Alice wants to run a query on a SQL warehouse called <code style="color: #67e8f9; font-family: 'DM Mono', monospace;">analytics-wh</code>.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Alice Queries analytics-wh — All Layers Must Permit</div>
+      <div class="layers-stack">
+        <div class="layer-row l-admin">
+          <div class="layer-name">Admin Role</div>
+          <div class="layer-check">Not required — Alice is a regular user</div>
+          <div class="layer-mark yes-mark">✓</div>
+        </div>
+        <div class="layer-row l-ent">
+          <div class="layer-name">Entitlements</div>
+          <div class="layer-check">workspace-access + databricks-sql-access</div>
+          <div class="layer-mark yes-mark">✓</div>
+        </div>
+        <div class="layer-row l-acl">
+          <div class="layer-name">ACL</div>
+          <div class="layer-check">CAN USE on analytics-wh</div>
+          <div class="layer-mark yes-mark">✓</div>
+        </div>
+        <div class="layer-result">Query succeeds — all layers permit</div>
+      </div>
+    </div>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Same Alice — Missing Entitlement</div>
+      <div class="layers-stack">
+        <div class="layer-row l-admin">
+          <div class="layer-name">Admin Role</div>
+          <div class="layer-check">Not required</div>
+          <div class="layer-mark yes-mark">✓</div>
+        </div>
+        <div class="layer-row l-ent">
+          <div class="layer-name">Entitlements</div>
+          <div class="layer-check">Missing databricks-sql-access</div>
+          <div class="layer-mark no-mark">✗</div>
+        </div>
+        <div class="layer-row l-acl">
+          <div class="layer-name">ACL</div>
+          <div class="layer-check">CAN USE on analytics-wh (irrelevant — entitlement blocks)</div>
+          <div class="layer-mark yes-mark">✓</div>
+        </div>
+        <div class="layer-result fail">Query fails — entitlement layer blocks</div>
+      </div>
+    </div>
+
+    <p><strong>Admin roles short-circuit some of this.</strong> A workspace admin implicitly has all entitlements and full ACL on every object in their workspace. This is why admin assignment must be controlled.</p>
+
+    <h3>Diagnostic Flow for Permission Errors</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Troubleshooting: "I got a permission error"</div>
+      <div class="flow-tree">
+        <div class="flow-node flow-q">Q: Is the user assigned to the workspace?</div>
+        <div class="flow-node flow-fix">No → Assign at account level (Module 1)</div>
+        <div class="flow-arrow-down">▼ Yes</div>
+        <div class="flow-node flow-q">Q: Has workspace-access entitlement?</div>
+        <div class="flow-node flow-fix">No → Add entitlement to user or group</div>
+        <div class="flow-arrow-down">▼ Yes</div>
+        <div class="flow-node flow-q">Q: Is the action a SQL feature?</div>
+        <div class="flow-node flow-fix">Yes → Check databricks-sql-access</div>
+        <div class="flow-arrow-down">▼ No</div>
+        <div class="flow-node flow-q">Q: Is the action cluster creation?</div>
+        <div class="flow-node flow-fix">Yes → Check allow-cluster-create</div>
+        <div class="flow-arrow-down">▼ No</div>
+        <div class="flow-node flow-q">Q: Sufficient ACL on the object?</div>
+        <div class="flow-node flow-fix">No → Grant correct permission level</div>
+        <div class="flow-arrow-down">▼ Yes</div>
+        <div class="flow-node flow-end">✓ Operation succeeds</div>
+      </div>
+    </div>
+
+    <p>Most permission failures resolve at one of three points: <strong>missing workspace assignment</strong> (Module 1), <strong>missing entitlement</strong>, or <strong>insufficient ACL</strong>.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Principal Choice</div>
+    <h2>Who Should Permissions Target?</h2>
+    <div class="divider"></div>
+    <p>ACLs and entitlements can be assigned to three principal types. The choice has long-term consequences for maintainability, audit, and security.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Principal Types as ACL Targets</div>
+      <div class="principal-grid">
+        <div class="principal-card pc-user">
+          <div class="pc-icon">👤</div>
+          <div class="pc-title">User</div>
+          <div class="pc-tag">Individual</div>
+          <ul class="pc-list">
+            <li class="no">✗ Breaks on departure</li>
+            <li class="no">✗ Hard to audit at scale</li>
+            <li class="no">✗ Drifts over time</li>
+          </ul>
+          <div class="pc-best" style="color: #fca5a5;">Personal use only</div>
+        </div>
+        <div class="principal-card pc-sp">
+          <div class="pc-icon">🤖</div>
+          <div class="pc-title">Service Principal</div>
+          <div class="pc-tag">Machine</div>
+          <ul class="pc-list">
+            <li class="yes">✓ Production owners</li>
+            <li class="yes">✓ Survives staffing changes</li>
+            <li class="yes">✓ Clear audit trail</li>
+          </ul>
+          <div class="pc-best" style="color: #fcd34d;">Production assets</div>
+        </div>
+        <div class="principal-card pc-grp">
+          <div class="pc-icon">👥</div>
+          <div class="pc-title">Group</div>
+          <div class="pc-tag">Container</div>
+          <ul class="pc-list">
+            <li class="yes">✓ Auto-adjusts via IdP</li>
+            <li class="yes">✓ Easy to read &amp; audit</li>
+            <li class="yes">✓ Reflects roles, not people</li>
+          </ul>
+          <div class="pc-best" style="color: #6ee7b7;">★ Default choice</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Why Groups Win</h3>
+    <ul class="clean">
+      <li><strong>Lifecycle decoupling.</strong> Alice leaves → SCIM removes her from <code style="color:#6ee7b7;">etl-managers</code> → her CAN MANAGE on the job vanishes. The group's permission stays for everyone else.</li>
+      <li><strong>Auditability.</strong> One group name in ACL UI is easier to read than 30 individual users.</li>
+      <li><strong>Drift prevention.</strong> Group-based ACLs reflect roles. As people change roles in the IdP, their permissions adjust automatically.</li>
+    </ul>
+
+    <h3>The Production Pattern</h3>
+    <p>Production assets typically combine all three principal types:</p>
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙</span> Example: Production ETL Job</div>
+      <ul class="clean">
+        <li><strong>IS OWNER</strong> → <code style="color:#fcd34d;">sp-etl-pipeline</code> (service principal — runs as)</li>
+        <li><strong>CAN MANAGE</strong> → <code style="color:#6ee7b7;">etl-operators</code> (group of human operators)</li>
+        <li><strong>CAN VIEW</strong> → <code style="color:#6ee7b7;">data-platform</code> (broader stakeholder group)</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Run As Pattern</div>
+    <h2>Workspace Authz View of "Run As"</h2>
+    <div class="divider"></div>
+    <p>Module 1 introduced Run As. From the workspace authorization perspective, three conditions must hold for it to work:</p>
+
+    <ul class="clean">
+      <li><strong>Creator has Service Principal User role on the SP</strong> — the workspace authz layer recognizing creator may "act as" the SP for job submission</li>
+      <li><strong>SP has sufficient ACLs on every object the job touches</strong> — notebook permissions, cluster permissions, warehouse permissions</li>
+      <li><strong>SP has appropriate Unity Catalog grants on every table</strong> — this is Module 5 territory, not workspace authz</li>
+    </ul>
+
+    <div class="info-box orange">
+      <strong>Common Failure</strong>
+      The human creator has all the right permissions, the SP has been correctly set up, but the SP lacks <code style="color:#6ee7b7;">CAN ATTACH TO</code> on the job's cluster. The job fails at runtime when the SP tries to attach. Fix: grant CAN ATTACH TO at the cluster ACL — a workspace authz concern, not an identity concern.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Least Privilege</div>
+    <h2>Designing for Least Privilege</h2>
+    <div class="divider"></div>
+    <p>Least privilege: every principal gets the minimum permissions necessary, no more. Practical rules for workspace authz:</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Grant <code style="font-size: 14px;">allow-cluster-create</code> narrowly</div>
+      <p style="margin: 0; font-size: 13px;">Most users can use shared clusters or SQL warehouses. Limit cluster creation to platform engineers and a few power users.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🛡</span> Avoid CAN MANAGE when CAN EDIT/CAN RUN suffices</div>
+      <p style="margin: 0; font-size: 13px;">CAN MANAGE allows ACL modification — a privilege escalation vector. A compromised account with CAN MANAGE can grant itself anything.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔄</span> Don't make humans owners of production assets</div>
+      <p style="margin: 0; font-size: 13px;">Ownership survives ordinary ACL revocation. Production jobs and clusters should be owned by service principals.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📁</span> Use folder inheritance to keep ACLs simple</div>
+      <p style="margin: 0; font-size: 13px;">A folder ACL applied once is easier to audit than 50 per-notebook ACLs. Organize folder structure to reflect access boundaries.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">⚖</span> Use admin roles sparingly</div>
+      <p style="margin: 0; font-size: 13px;">Most operations don't need admin. If you need admin for everyday work, your entitlements and ACLs are probably misconfigured.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Audit periodically</div>
+      <p style="margin: 0; font-size: 13px;">Permissions drift over time. Quarterly review of admin assignments, broad entitlements, and CAN MANAGE grants catches drift before it becomes an incident.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Failure Modes</div>
+    <h2>Common Symptoms &amp; Diagnoses</h2>
+    <div class="divider"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Symptom</th>
+          <th>Likely Cause</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>"I can't see the SQL editor"</td>
+          <td>Missing <code style="color:#fcd34d;">databricks-sql-access</code></td>
+        </tr>
+        <tr>
+          <td>"I can't create a cluster"</td>
+          <td>Missing <code style="color:#fcd34d;">allow-cluster-create</code> or wrong group</td>
+        </tr>
+        <tr>
+          <td>"Notebook runs but table read fails"</td>
+          <td>Unity Catalog grant — <em>not</em> workspace authz (Module 5)</td>
+        </tr>
+        <tr>
+          <td>"Worked yesterday, fails today"</td>
+          <td>Owner deactivated · ACL changed · cluster reconfigured</td>
+        </tr>
+        <tr>
+          <td>"I'm WS admin but can't manage this notebook"</td>
+          <td>Notebook lives in another user's home folder with explicit ACL</td>
+        </tr>
+        <tr>
+          <td>"My SP can't access what my user can"</td>
+          <td>SP has different group memberships, entitlements, or ACLs</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 11 ═══ -->
+  <div class="section">
+    <div class="section-label">11 — Boundaries</div>
+    <h2>Where Workspace Authz Stops</h2>
+    <div class="divider"></div>
+    <p>Workspace authorization governs <strong>workspace objects</strong> — notebooks, clusters, jobs, warehouses, repos, experiments, models, dashboards. It does <strong>not</strong> govern data — table contents, schemas, catalogs, volumes, external storage. Data authorization is a separate system: Unity Catalog (Module 5).</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Two Authorization Systems — Independent</div>
+      <div class="layers-stack">
+        <div class="layer-row l-acl" style="background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.25);">
+          <div class="layer-name" style="color: #93c5fd;">Workspace Authz</div>
+          <div class="layer-check">notebook · cluster · job · warehouse · repo</div>
+          <div class="layer-mark" style="color: #93c5fd;">📦</div>
+        </div>
+        <div class="layer-row l-acl" style="background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.25);">
+          <div class="layer-name" style="color: #c4b5fd;">Unity Catalog</div>
+          <div class="layer-check">catalog · schema · table · volume · external loc</div>
+          <div class="layer-mark" style="color: #c4b5fd;">📊</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Why the Separation Matters</strong>
+      Data access is centrally governed in Unity Catalog regardless of which workspace it's accessed from. A table in <code style="color:#c4b5fd;">gold.finance</code> has the same grants whether read from dev or staging. Workspace authz governs what you can do <em>inside</em> a workspace; Unity Catalog governs what data you can touch <em>across</em> workspaces.
+    </div>
+
+    <p>A user with CAN RUN on a notebook can execute it. Whether the notebook successfully reads from a table depends on a different layer — whether the principal has SELECT on that table in Unity Catalog. The two layers are independent and orthogonal.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 12 ═══ -->
+  <div class="section">
+    <div class="section-label">12 — Summary</div>
+    <h2>Key Takeaways</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👑</span> Admin Roles — Use Sparingly</div>
+      <p style="margin:0; font-size:13px;">Account admin (2–3 humans), workspace admin (per-environment), metastore admin (optional, group-based). Independent — none implicitly grants the others.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎟</span> Entitlements — Binary Feature Flags</div>
+      <p style="margin:0; font-size:13px;">workspace-access · databricks-sql-access · allow-cluster-create · allow-instance-pool-create. Assign to groups. Missing entitlement blocks despite ACL grants.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔒</span> ACLs — Per-Object Tiers</div>
+      <p style="margin:0; font-size:13px;">CAN VIEW → CAN RUN → CAN EDIT → CAN MANAGE. Use folder inheritance. Transfer ownership of production objects to service principals.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">∩</span> Layers Compose Intersectively</div>
+      <p style="margin:0; font-size:13px;">Every applicable layer must permit. Most failures resolve at: missing workspace assignment, missing entitlement, or insufficient ACL.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span> Always Prefer Groups</div>
+      <p style="margin:0; font-size:13px;">Lifecycle-decoupled, auditable, drift-resistant. Personal objects can be user-owned; everything shared or production-relevant should be group-based.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 4</div>
+    <ul>
+      <li>What is the difference between an admin role and an entitlement?</li>
+      <li>A user has CAN MANAGE on a SQL warehouse but cannot run queries against it. What is the most likely cause?</li>
+      <li>Why should production jobs not be owned by human users?</li>
+      <li>If a workspace admin tries to manage a notebook in another user's home folder and gets denied, what is happening?</li>
+      <li>Should <code>allow-cluster-create</code> be granted to individuals, groups, or both? Why?</li>
+      <li>A notebook runs but fails when reading a table. Is this a workspace authz problem or a data authz problem?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 5: Unity Catalog — The Data Authorization Layer</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

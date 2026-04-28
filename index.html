@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An eight-module course on Databricks identity, authentication, authorization, and governance.">
+  <meta name="theme-color" content="#F4F1EA">
+  <title>Identity & Access on Databricks — A Course</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper:       #F4F1EA;
+      --paper-deep:  #ECE6D9;
+      --ink:         #0E1F26;
+      --ink-soft:    #3A4A52;
+      --rule:        rgba(14, 31, 38, 0.18);
+      --rule-faint:  rgba(14, 31, 38, 0.10);
+      --lava:        #FF3621;
+      --lava-deep:   #C72D1A;
+
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body:    "Instrument Sans", system-ui, sans-serif;
+      --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+      --step-headline: clamp(2.75rem, 2rem + 3.5vw, 5.25rem);
+      --step-lede:     clamp(1.125rem, 1rem + 0.5vw, 1.4rem);
+      --step-row:      clamp(1.25rem, 1rem + 0.7vw, 1.7rem);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(1100px 550px at 92% -8%,  rgba(255, 54, 33, 0.06), transparent 60%),
+        radial-gradient(900px 500px  at -8% 108%, rgba(199, 167, 122, 0.22), transparent 60%);
+      background-attachment: fixed;
+    }
+
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--lava); outline-offset: 4px; border-radius: 2px; }
+
+    .frame {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(2.5rem, 4vw, 4.5rem);
+    }
+
+    /* ── Top strip ───────────────────────────────────── */
+    .strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--rule-faint);
+      padding-bottom: 1rem;
+    }
+    .strip .mark {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      color: var(--ink); font-weight: 500;
+    }
+    .strip .mark::before {
+      content: ""; width: 9px; height: 9px;
+      background: var(--lava);
+      border-radius: 1px;
+      transform: rotate(45deg);
+    }
+    .strip .vol { white-space: nowrap; }
+
+    /* ── Body grid ───────────────────────────────────── */
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2.25rem, 5vw, 5.5rem);
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; gap: 2.5rem; }
+    }
+
+    /* ── Editorial column ────────────────────────────── */
+    .editorial { position: sticky; top: 2rem; }
+    @media (max-width: 880px) { .editorial { position: static; } }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--lava);
+      margin: 0 0 1.25rem;
+      display: inline-flex; align-items: center; gap: 0.65rem;
+    }
+    .kicker::before {
+      content: ""; width: 28px; height: 1px; background: var(--lava);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 144, "SOFT" 30, "wght" 420;
+      font-weight: 420;
+      font-size: var(--step-headline);
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      margin: 0 0 1.4rem;
+      color: var(--ink);
+    }
+    h1 em {
+      font-variation-settings: "opsz" 144, "SOFT" 100, "wght" 320;
+      font-style: italic;
+      font-weight: 320;
+      color: var(--lava);
+    }
+
+    .lede {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 14, "wght" 400;
+      font-size: var(--step-lede);
+      line-height: 1.45;
+      color: var(--ink-soft);
+      max-width: 38ch;
+      margin: 0 0 2.25rem;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 1.75rem;
+      row-gap: 0.65rem;
+      font-size: 0.875rem;
+      border-top: 1px solid var(--rule-faint);
+      padding-top: 1.25rem;
+      margin: 0;
+    }
+    .meta dt {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding-top: 0.35rem;
+    }
+    .meta dd {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 14, "wght" 450;
+      font-size: 0.98rem;
+    }
+
+    /* ── Syllabus column ─────────────────────────────── */
+    .syllabus-h {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 0.5rem;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .syllabus-h::after {
+      content: ""; flex: 1; height: 1px; background: var(--rule-faint);
+    }
+
+    .syllabus {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      counter-reset: mod;
+    }
+    .row {
+      counter-increment: mod;
+      border-bottom: 1px solid var(--rule-faint);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: settle 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    }
+    .row:nth-child(1) { animation-delay: 0.04s; }
+    .row:nth-child(2) { animation-delay: 0.10s; }
+    .row:nth-child(3) { animation-delay: 0.16s; }
+    .row:nth-child(4) { animation-delay: 0.22s; }
+    .row:nth-child(5) { animation-delay: 0.28s; }
+    .row:nth-child(6) { animation-delay: 0.34s; }
+    .row:nth-child(7) { animation-delay: 0.40s; }
+    .row:nth-child(8) { animation-delay: 0.46s; }
+
+    @keyframes settle {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .row a {
+      display: flex;
+      align-items: baseline;
+      gap: 0;
+      padding: 1.35rem 0;
+      color: var(--ink);
+      text-decoration: none;
+      position: relative;
+      transition: padding 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .row a::before {
+      content: counter(mod, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.05em;
+      margin-right: 1.1rem;
+      transition: color 0.25s, transform 0.25s;
+      transform-origin: left center;
+      align-self: center;
+    }
+
+    .row .title {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 36, "SOFT" 25, "wght" 480;
+      font-size: var(--step-row);
+      line-height: 1.15;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+    }
+
+    /* dot leader — flex spacer with dotted bottom rule */
+    .row .leader {
+      flex: 1;
+      align-self: flex-end;
+      border-bottom: 1px dotted var(--rule);
+      margin: 0 0.85rem 0.55em;
+      min-width: 1.5rem;
+      opacity: 0.5;
+      transition: opacity 0.3s, border-color 0.25s;
+    }
+
+    .row .tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      align-self: center;
+      transition: color 0.25s;
+      white-space: nowrap;
+    }
+
+    /* hover/focus state */
+    .row a:hover,
+    .row a:focus-visible {
+      padding-left: 0.85rem;
+      outline: none;
+    }
+    .row a:hover::before,
+    .row a:focus-visible::before {
+      color: var(--lava);
+      transform: scale(1.18);
+    }
+    .row a:hover .leader,
+    .row a:focus-visible .leader {
+      opacity: 1;
+      border-color: var(--lava);
+    }
+    .row a:hover .tag,
+    .row a:focus-visible .tag {
+      color: var(--lava);
+    }
+    .row a:hover .title,
+    .row a:focus-visible .title {
+      font-variation-settings: "opsz" 36, "SOFT" 60, "wght" 500;
+    }
+
+    /* vertical accent stroke that draws in on hover */
+    .row a::after {
+      content: "";
+      position: absolute;
+      left: -0.5rem;
+      top: 50%;
+      width: 2px;
+      height: 0;
+      background: var(--lava);
+      transform: translateY(-50%);
+      transition: height 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .row a:hover::after,
+    .row a:focus-visible::after { height: 56%; }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--rule-faint);
+      padding-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    footer .colophon {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 14, "SOFT" 30, "wght" 400;
+      font-style: italic;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .row { animation: none; opacity: 1; transform: none; }
+      .row a, .row a::before, .row a::after, .row .leader, .row .tag, .row .title { transition: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+
+    <header class="strip">
+      <span class="mark">Databricks · Field Engineering</span>
+      <span class="vol">Vol. 01 / 2026 &nbsp;·&nbsp; Eight modules</span>
+    </header>
+
+    <main>
+      <section class="editorial">
+        <p class="kicker">A self-paced reading course</p>
+        <h1>Identity &amp; access, <em>from first principles.</em></h1>
+        <p class="lede">Eight modules that walk through the identity model, the authentication surface, and the governance plane that hold the Databricks platform together.</p>
+
+        <dl class="meta">
+          <dt>Format</dt><dd>Long-form HTML, browser-native</dd>
+          <dt>For</dt><dd>Platform admins, security &amp; data engineers</dd>
+          <dt>Time</dt><dd>~6 hours · ~45 min per module</dd>
+          <dt>Prereq</dt><dd>Working Databricks workspace knowledge</dd>
+        </dl>
+      </section>
+
+      <section aria-labelledby="syllabus-h">
+        <h2 id="syllabus-h" class="syllabus-h">Syllabus</h2>
+        <ol class="syllabus">
+          <li class="row">
+            <a href="modules/module1_identity_model.html">
+              <span class="title">The Identity Model</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Foundation</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/Module2_Identity_Provisioning_Theory.html">
+              <span class="title">Identity Provisioning</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Foundation</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/module3_authentication_mechanisms.html">
+              <span class="title">Authentication Mechanisms</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Access</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/module4_workspace_authorization.html">
+              <span class="title">Workspace Authorization</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Access</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/Module5_Unity_Catalog_Theory.html">
+              <span class="title">Unity Catalog &mdash; The Data Authorization Layer</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Governance</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/module6_external_data_access.html">
+              <span class="title">External Data Access</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Governance</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/module7_auditing_monitoring.html">
+              <span class="title">Auditing &amp; Monitoring</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Operations</span>
+            </a>
+          </li>
+          <li class="row">
+            <a href="modules/Module8_Putting_It_All_Together.html">
+              <span class="title">Putting It All Together</span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="tag">Capstone</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <span>github.io / databricks-identity-course</span>
+      <span>Updated · Apr 2026</span>
+    </footer>
+
+  </div>
+</body>
+</html>

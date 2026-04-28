@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2: Identity Provisioning — Deep-Dive Theory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #09111e;
+  --bg2:      #0d1829;
+  --bg3:      #111f33;
+  --card:     #0f1c2e;
+  --border:   #1a2d45;
+  --accent:   #3b82f6;
+  --accent2:  #06b6d4;
+  --accent3:  #8b5cf6;
+  --green:    #10b981;
+  --red:      #ef4444;
+  --orange:   #f59e0b;
+  --yellow:   #eab308;
+  --text:     #dde5f0;
+  --muted:    #5a7090;
+  --dim:      #243347;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:'Lora',Georgia,serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15.5px;
+  line-height:1.8;
+}
+
+/* ─── HERO ─── */
+.hero{
+  background:linear-gradient(160deg,#09111e 0%,#0c1a30 55%,#0e1f3a 100%);
+  border-bottom:1px solid var(--border);
+  padding:72px 48px 56px;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;
+  bottom:-100px;right:-100px;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(59,130,246,.09) 0%,transparent 68%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:10.5px;letter-spacing:3px;
+  color:var(--accent2);text-transform:uppercase;
+  margin-bottom:14px;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(30px,4.5vw,52px);
+  font-weight:800;line-height:1.08;
+  margin-bottom:18px;
+  background:linear-gradient(135deg,#fff 0%,#8ca8c8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{
+  font-family:'DM Sans',sans-serif;
+  max-width:620px;color:#7a9ab8;
+  font-size:15px;font-weight:300;
+  line-height:1.7;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 11px;border-radius:999px;
+  font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+  margin:18px 6px 0 0;
+}
+.b-blue{background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);color:#93c5fd;}
+.b-cyan{background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.28);color:#67e8f9;}
+.b-purple{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.28);color:#c4b5fd;}
+.b-green{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.28);color:#6ee7b7;}
+.b-orange{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.28);color:#fcd34d;}
+
+/* ─── LAYOUT ─── */
+.container{max-width:860px;margin:0 auto;padding:0 36px 96px;}
+
+/* ─── TOC ─── */
+.toc{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:12px;padding:24px 28px;margin:44px 0 56px;
+}
+.toc-head{
+  font-family:'DM Mono',monospace;font-size:9.5px;
+  letter-spacing:2.5px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:16px;
+}
+.toc-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;}
+.toc-list li a{
+  display:block;font-family:'DM Sans',sans-serif;
+  font-size:13px;color:#567090;
+  padding:7px 12px;border-radius:6px;
+  border:1px solid var(--border);text-decoration:none;
+  transition:all .18s;
+}
+.toc-list li a:hover{color:#93c5fd;border-color:var(--accent);background:rgba(59,130,246,.05);}
+.toc-list li a span{color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;margin-right:7px;}
+
+/* ─── SECTION ─── */
+.section{padding:60px 0 20px;}
+.section-label{
+  font-family:'DM Mono',monospace;font-size:9.5px;
+  letter-spacing:3px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:10px;
+}
+h2{
+  font-family:'Syne',sans-serif;
+  font-size:28px;font-weight:700;
+  color:#fff;margin-bottom:4px;line-height:1.2;
+}
+.rule{width:36px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);margin:12px 0 28px;}
+
+h3{
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:600;
+  color:#c8d8e8;margin:40px 0 14px;
+}
+h4{
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:500;
+  color:#8aabb8;margin:24px 0 8px;
+  letter-spacing:.3px;
+}
+
+p{color:#8aa0b8;margin-bottom:16px;font-size:15.5px;}
+p strong{color:#c8d8e8;font-weight:600;font-style:normal;}
+em{color:#aabdd0;font-style:italic;}
+
+/* ─── LISTS ─── */
+ul.prose{list-style:none;margin:0 0 18px 0;}
+ul.prose li{
+  color:#8aa0b8;padding:5px 0 5px 22px;
+  position:relative;font-size:15px;
+}
+ul.prose li::before{
+  content:'→';position:absolute;left:0;
+  color:var(--accent);font-size:11px;top:8px;
+  font-family:'DM Mono',monospace;
+}
+ul.prose li strong{color:#c8d8e8;}
+
+ol.prose{margin:0 0 18px 0;padding-left:24px;}
+ol.prose li{color:#8aa0b8;padding:4px 0;font-size:15px;}
+ol.prose li strong{color:#c8d8e8;}
+
+/* ─── CALLOUT BOXES ─── */
+.callout{
+  border-radius:10px;padding:18px 22px;
+  margin:22px 0;border-left:3px solid;
+  font-family:'DM Sans',sans-serif;font-size:13.5px;
+}
+.callout .c-head{
+  font-family:'DM Mono',monospace;font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:7px;display:block;
+}
+.callout p{font-size:13.5px;margin:0;}
+.callout ul.prose li{font-size:13.5px;}
+
+.c-blue{background:rgba(59,130,246,.06);border-color:var(--accent);}
+.c-blue .c-head{color:var(--accent);}
+.c-blue p,.c-blue li{color:#93c5fd;}
+
+.c-orange{background:rgba(245,158,11,.06);border-color:var(--orange);}
+.c-orange .c-head{color:var(--orange);}
+.c-orange p,.c-orange li{color:#fcd34d;}
+
+.c-green{background:rgba(16,185,129,.06);border-color:var(--green);}
+.c-green .c-head{color:var(--green);}
+.c-green p,.c-green li{color:#6ee7b7;}
+
+.c-red{background:rgba(239,68,68,.06);border-color:var(--red);}
+.c-red .c-head{color:var(--red);}
+.c-red p,.c-red li{color:#fca5a5;}
+
+.c-purple{background:rgba(139,92,246,.06);border-color:var(--accent3);}
+.c-purple .c-head{color:#c4b5fd;}
+.c-purple p,.c-purple li{color:#c4b5fd;}
+
+/* ─── DIAGRAM WRAP ─── */
+.dw{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:14px;padding:36px 28px;margin:28px 0;
+}
+.dw-title{
+  font-family:'DM Mono',monospace;font-size:9.5px;
+  letter-spacing:2px;color:var(--muted);
+  text-transform:uppercase;text-align:center;
+  margin-bottom:30px;
+}
+.dw-caption{
+  font-family:'DM Sans',sans-serif;font-size:11px;
+  color:var(--muted);text-align:center;
+  margin-top:18px;font-style:italic;
+}
+
+/* ─── FLOW ─── */
+.flow-h{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:nowrap;}
+.fbox{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:10px;padding:14px 16px;
+  text-align:center;font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:500;line-height:1.35;min-width:96px;
+}
+.fbox .fi{font-size:19px;margin-bottom:6px;}
+.fbox .fl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px;}
+.farr{color:var(--dim);font-size:18px;padding:0 5px;flex-shrink:0;}
+
+.fb-idp{background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.32);color:#c4b5fd;}
+.fb-prot{background:rgba(6,182,212,.11);border:1px solid rgba(6,182,212,.28);color:#67e8f9;}
+.fb-acct{background:rgba(59,130,246,.11);border:1px solid rgba(59,130,246,.28);color:#93c5fd;}
+.fb-ws{background:rgba(16,185,129,.11);border:1px solid rgba(16,185,129,.28);color:#6ee7b7;}
+.fb-warn{background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.28);color:#fca5a5;}
+.fb-ok{background:rgba(16,185,129,.11);border:1px solid rgba(16,185,129,.28);color:#6ee7b7;}
+.fb-neutral{background:rgba(100,116,139,.13);border:1px solid rgba(100,116,139,.28);color:#94a3b8;}
+
+/* ─── STEP FLOW ─── */
+.step-flow{display:flex;flex-direction:column;gap:0;max-width:520px;margin:0 auto;}
+.sf-step{display:flex;align-items:flex-start;gap:16px;}
+.sf-spine{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:36px;}
+.sf-num{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:12px;font-weight:500;flex-shrink:0;
+}
+.sf-line{width:1px;flex-grow:1;min-height:20px;background:var(--border);margin:3px 0;}
+.sf-body{padding:0 0 26px;flex:1;}
+.sf-body h4{margin:2px 0 5px;font-family:'Syne',sans-serif;font-size:13.5px;font-weight:600;color:#dde5f0;}
+.sf-body p{font-size:13px;color:var(--muted);margin:0;}
+
+/* ─── SIDE-BY-SIDE GRID ─── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0;}
+.g-card{border-radius:10px;padding:18px 16px;}
+
+.gc-blue{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);}
+.gc-purple{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);}
+.gc-cyan{background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.2);}
+.gc-green{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);}
+.gc-orange{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);}
+.gc-red{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);}
+.gc-neutral{background:rgba(100,116,139,.07);border:1px solid rgba(100,116,139,.2);}
+
+.g-card .gc-title{
+  font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  margin-bottom:10px;display:flex;align-items:center;gap:7px;
+}
+.g-card ul.prose li{font-size:12.5px;}
+.g-card p{font-size:12.5px;margin-bottom:8px;}
+
+/* ─── TABLE ─── */
+.tbl-wrap{overflow-x:auto;margin:20px 0;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--bg3);}
+th{
+  font-family:'DM Mono',monospace;font-size:9.5px;
+  letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);padding:11px 14px;text-align:left;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+td{
+  padding:10px 14px;font-size:13px;color:#8aa0b8;
+  border-bottom:1px solid rgba(26,45,69,.5);vertical-align:top;
+  font-family:'DM Sans',sans-serif;
+}
+tr:last-child td{border-bottom:none;}
+td.y{color:var(--green);font-family:'DM Mono',monospace;font-size:11px;}
+td.n{color:var(--red);font-family:'DM Mono',monospace;font-size:11px;}
+td.p{color:var(--orange);font-family:'DM Mono',monospace;font-size:11px;}
+
+/* ─── LIFECYCLE DIAGRAM ─── */
+.lc{display:flex;justify-content:center;align-items:flex-start;gap:4px;flex-wrap:nowrap;}
+.lc-node{flex:1;text-align:center;position:relative;min-width:80px;}
+.lc-node::after{
+  content:'→';position:absolute;right:-8px;top:17px;
+  color:var(--dim);font-size:14px;
+}
+.lc-node:last-child::after{display:none;}
+.lc-circle{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;margin:0 auto 8px;
+}
+.lc-txt{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--muted);line-height:1.5;}
+
+/* ─── TWO TIER DIAGRAM ─── */
+.tier-outer{
+  border:1px solid rgba(59,130,246,.28);border-radius:12px;
+  padding:22px;background:rgba(59,130,246,.03);
+  max-width:560px;margin:0 auto;
+}
+.tier-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;}
+.tier-row{display:flex;gap:10px;margin-bottom:10px;}
+.tier-item{flex:1;border-radius:8px;padding:11px;text-align:center;font-family:'DM Mono',monospace;font-size:10.5px;}
+.ti-u{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.22);color:#6ee7b7;}
+.ti-sp{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.22);color:#fcd34d;}
+.ti-g{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.22);color:#c4b5fd;}
+.tier-arrow-row{text-align:center;font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin:10px 0 12px;}
+.tier-inner{display:flex;gap:10px;}
+.tier-ws{
+  flex:1;border:1px solid rgba(16,185,129,.18);border-radius:8px;
+  padding:12px;background:rgba(16,185,129,.04);
+}
+.tier-ws-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.2px;color:var(--green);text-transform:uppercase;margin-bottom:8px;}
+.tier-ws-item{
+  font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);
+  padding:4px 8px;background:rgba(255,255,255,.03);border-radius:4px;margin-bottom:4px;
+}
+
+/* ─── SCIM GRID ─── */
+.scim-wrap{display:grid;grid-template-columns:1fr 56px 1fr;gap:0;align-items:center;max-width:640px;margin:0 auto;}
+.scim-col{border-radius:10px;padding:20px;}
+.sc-idp{background:rgba(139,92,246,.09);border:1px solid rgba(139,92,246,.22);}
+.sc-db{background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.22);}
+.sc-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.sc-row{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 10px;border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:12px;margin-bottom:5px;
+}
+.sr-idp{background:rgba(139,92,246,.13);color:#c4b5fd;}
+.sr-db{background:rgba(59,130,246,.13);color:#93c5fd;}
+.sr-gone{background:rgba(239,68,68,.1);color:#fca5a5;font-size:11px;margin-top:4px;}
+.sr-deact{background:rgba(100,116,139,.1);color:#94a3b8;font-size:11px;margin-top:4px;}
+.scim-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.sm-arrow{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(6,182,212,.13);border:1px solid rgba(6,182,212,.28);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:var(--accent2);
+}
+.sm-lbl{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;writing-mode:vertical-rl;transform:rotate(180deg);}
+
+/* ─── SSO FLOW DIAGRAM ─── */
+.sso-actors{display:flex;justify-content:space-around;margin-bottom:18px;}
+.sso-actor{text-align:center;flex:1;}
+.sso-actor-icon{font-size:22px;margin-bottom:4px;}
+.sso-actor-name{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.sso-messages{max-width:520px;margin:0 auto;}
+.sso-msg{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;margin-bottom:6px;
+  border-radius:7px;border:1px solid var(--border);
+  background:rgba(255,255,255,.01);
+}
+.sso-msg-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);width:16px;flex-shrink:0;}
+.sso-msg-line{flex:1;height:1px;background:var(--dim);position:relative;}
+.sso-msg-line::after{content:'›';position:absolute;right:-2px;top:-8px;color:var(--accent);font-size:14px;}
+.sso-msg-line.left::after{content:'‹';left:-2px;right:auto;}
+.sso-msg-label{font-family:'DM Sans',sans-serif;font-size:12px;color:#7a9ab8;flex:2;text-align:center;}
+
+/* ─── COMPARISON CARDS ─── */
+.comp3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.comp-card{border-radius:10px;padding:20px 16px;text-align:center;}
+.comp-icon{font-size:26px;margin-bottom:10px;}
+.comp-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px;}
+.comp-list{list-style:none;text-align:left;}
+.comp-list li{font-size:11.5px;padding:3px 0;font-family:'DM Sans',sans-serif;}
+.comp-list .cy{color:var(--green);}
+.comp-list .cn{color:var(--red);}
+
+/* ─── SEPARATOR ─── */
+hr{border:none;border-top:1px solid var(--border);margin:52px 0;}
+
+/* ─── MISCONCEPTIONS ─── */
+.misconception{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:20px 22px;margin:14px 0;
+}
+.mc-wrong{
+  font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--red);margin-bottom:8px;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.mc-right{
+  font-family:'DM Sans',sans-serif;font-size:13.5px;
+  color:#8aa0b8;padding-left:20px;
+  border-left:2px solid var(--green);
+}
+
+/* ─── CHECKPOINT ─── */
+.checkpoint{
+  background:linear-gradient(135deg,rgba(59,130,246,.05),rgba(139,92,246,.05));
+  border:1px solid rgba(59,130,246,.18);border-radius:12px;
+  padding:26px 28px;margin:44px 0 0;
+}
+.cp-title{
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  color:var(--accent);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.cp-q{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;border-bottom:1px solid rgba(26,45,69,.5);
+  font-size:13.5px;font-family:'DM Sans',sans-serif;color:#8aa0b8;
+}
+.cp-q:last-child{border-bottom:none;}
+.cp-q-num{font-family:'DM Mono',monospace;color:var(--accent3);font-size:11px;flex-shrink:0;margin-top:2px;}
+
+/* ─── BRIDGE ─── */
+.bridge{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:20px 24px;
+  display:flex;align-items:center;gap:16px;margin-top:40px;
+}
+.bridge-arrow{font-size:22px;color:var(--accent2);flex-shrink:0;}
+.bridge-txt{font-family:'DM Sans',sans-serif;font-size:13.5px;color:#7a9ab8;}
+.bridge-txt strong{color:#aabdd0;}
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero">
+  <div class="hero-eyebrow">Databricks Auth Curriculum · Module 2</div>
+  <h1>Identity Provisioning<br>Deep-Dive Theory</h1>
+  <p class="hero-sub">How identities enter Databricks, stay synchronized with your organization, and get revoked when people leave — and why getting this architecture right is the difference between a secure platform and a compliance nightmare.</p>
+  <div>
+    <span class="badge b-purple">📡 SSO</span>
+    <span class="badge b-cyan">🔄 SCIM</span>
+    <span class="badge b-orange">⚡ JIT</span>
+    <span class="badge b-green">🔐 Emergency Access</span>
+    <span class="badge b-blue">🏛 Unified Login</span>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-head">Contents</div>
+  <ul class="toc-list">
+    <li><a href="#s1"><span>1</span>Why Provisioning Is a Security Problem</a></li>
+    <li><a href="#s2"><span>2</span>Identity Providers — The Source of Truth</a></li>
+    <li><a href="#s3"><span>3</span>Single Sign-On (SSO)</a></li>
+    <li><a href="#s4"><span>4</span>SCIM — Automated Identity Sync</a></li>
+    <li><a href="#s5"><span>5</span>Just-In-Time (JIT) Provisioning</a></li>
+    <li><a href="#s6"><span>6</span>Account-Level vs Workspace-Level Provisioning</a></li>
+    <li><a href="#s7"><span>7</span>Deactivation vs Deletion</a></li>
+    <li><a href="#s8"><span>8</span>Emergency Access</a></li>
+    <li><a href="#s9"><span>9</span>Provisioning Service Principals</a></li>
+    <li><a href="#s10"><span>10</span>Comparison & Decision Framework</a></li>
+    <li><a href="#s11"><span>11</span>Common Misconceptions</a></li>
+    <li><a href="#s12"><span>12</span>Summary</a></li>
+  </ul>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     SECTION 1
+═══════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-label">Section 1</div>
+  <h2>Why Provisioning Is a Security Problem</h2>
+  <div class="rule"></div>
+
+  <p>Module 1 established <em>what</em> identities exist in Databricks — users, service principals, groups — and how they are organized into the two-tier account/workspace architecture. This module addresses the question that comes immediately after: <strong>how do those identities reliably get in, stay current, and get removed?</strong></p>
+
+  <p>This sounds like an administrative detail. It is not. Identity provisioning is one of the highest-leverage attack surfaces in any data platform. Consider three failure modes that happen in real organizations:</p>
+
+  <p><strong>The orphaned account problem.</strong> A data engineer leaves the company. Their manager submits an HR ticket. IT deactivates their email, their Slack, their GitHub. But nobody remembers to remove them from Databricks. Three months later they are still listed as an active user with SELECT on the customer PII table. If their credentials were ever leaked, that access window is still open. Without automated provisioning tied to your HR system, this scenario is guaranteed to happen at scale.</p>
+
+  <p><strong>The stale permission problem.</strong> An analyst moves from the marketing team to the finance team. Their IdP group membership changes from <em>marketing-analytics</em> to <em>finance-analytics</em>. If groups are managed manually in Databricks rather than synced from the IdP, the analyst retains access to marketing data indefinitely — not because anyone intended to grant it, but because nobody remembered to revoke it. Cumulative drift like this produces users with far more access than their current role warrants.</p>
+
+  <p><strong>The access gap problem.</strong> A new hire joins the data engineering team. It takes two weeks for someone to manually add them to Databricks, configure their workspace access, and get them into the right groups. During those two weeks they are blocked. Multiply this by a team that hires 20 engineers per quarter and manual provisioning creates a continuous onboarding bottleneck.</p>
+
+  <p>Well-designed provisioning eliminates all three. When Databricks is wired to your Identity Provider (IdP) through SSO and SCIM, onboarding is automatic, group membership stays synchronized, and offboarding triggers deactivation within minutes of the HR action. The platform never drifts out of sync with your organizational reality.</p>
+
+  <div class="callout c-blue">
+    <span class="c-head">The Fundamental Principle</span>
+    <p>Your Identity Provider — Okta, Microsoft Entra ID, Google Workspace, Ping Identity — is the <strong>single source of truth</strong> for who works at your organization. Databricks should be a mirror of that truth, not an independent registry that must be separately maintained.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 2
+═══════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-label">Section 2</div>
+  <h2>Identity Providers — The Source of Truth</h2>
+  <div class="rule"></div>
+
+  <p>An <strong>Identity Provider (IdP)</strong> is the system your organization uses to manage employee identities. It stores who works at the company, what groups they belong to, and whether they are currently active. When someone joins or leaves, the HR system updates the IdP. When someone changes teams, their group memberships in the IdP change.</p>
+
+  <p>The most common IdPs in enterprise Databricks deployments are:</p>
+
+  <div class="grid3">
+    <div class="g-card gc-purple">
+      <div class="gc-title" style="color:#c4b5fd;"><span>🏢</span> Okta</div>
+      <p>Most common in cloud-native organizations. Excellent SCIM support. Works on all three Databricks clouds.</p>
+    </div>
+    <div class="g-card gc-blue">
+      <div class="gc-title" style="color:#93c5fd;"><span>🪟</span> Microsoft Entra ID</div>
+      <p>Formerly Azure Active Directory. Native integration for Azure Databricks. Supports both SCIM and automatic identity management.</p>
+    </div>
+    <div class="g-card gc-cyan">
+      <div class="gc-title" style="color:#67e8f9;"><span>🔵</span> Google Workspace</div>
+      <p>Used with GCP Databricks deployments. Supports SAML-based SSO and SCIM provisioning.</p>
+    </div>
+  </div>
+
+  <p>Regardless of which IdP your organization uses, the integration architecture is the same: the IdP connects to the <strong>Databricks account level</strong> via two separate channels — one for authentication (SSO) and one for identity synchronization (SCIM). These two channels are distinct and serve different purposes.</p>
+
+  <div class="dw">
+    <div class="dw-title">The Two Integration Channels</div>
+    <div style="display:flex;flex-direction:column;gap:18px;max-width:560px;margin:0 auto;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="fbox fb-idp" style="min-width:110px;"><div class="fi">🏢</div>Identity<br>Provider<div class="fl">Okta / Entra ID</div></div>
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="flex:1;height:1px;background:rgba(139,92,246,.4);"></div>
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:#c4b5fd;padding:4px 10px;border-radius:5px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.2);white-space:nowrap;">SAML / OIDC (SSO)</div>
+            <div style="flex:1;height:1px;background:rgba(139,92,246,.4);"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;height:1px;background:rgba(6,182,212,.4);"></div>
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:#67e8f9;padding:4px 10px;border-radius:5px;background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.2);white-space:nowrap;">SCIM 2.0 (sync)</div>
+            <div style="flex:1;height:1px;background:rgba(6,182,212,.4);"></div>
+          </div>
+        </div>
+        <div class="fbox fb-acct" style="min-width:110px;"><div class="fi">🏛</div>Databricks<br>Account<div class="fl">identity store</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);">assigns subsets to</div>
+          <div style="width:1px;height:30px;background:rgba(16,185,129,.3);"></div>
+          <div style="display:flex;gap:8px;">
+            <div class="fbox fb-ws" style="min-width:80px;padding:10px;"><div class="fi" style="font-size:15px;">⚙</div>WS-Dev<div class="fl">workspace</div></div>
+            <div class="fbox fb-ws" style="min-width:80px;padding:10px;"><div class="fi" style="font-size:15px;">⚙</div>WS-Prod<div class="fl">workspace</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dw-caption">SSO = proves who you are at login time · SCIM = keeps the identity store current over time</div>
+  </div>
+
+  <p>The key insight is that these two channels have no dependency on each other. You can run SCIM without SSO (provisioning identities that then log in with passwords). You can run SSO without SCIM (users log in but accounts are created ad-hoc). But the mature setup runs both together — SCIM ensures the right people exist in Databricks, and SSO ensures they authenticate securely.</p>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 3
+═══════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-label">Section 3</div>
+  <h2>Single Sign-On (SSO)</h2>
+  <div class="rule"></div>
+
+  <p>Single Sign-On is a federation standard that lets users prove their identity to Databricks using their existing organizational credentials, without Databricks ever handling or storing their password. When a user tries to log in, Databricks redirects them to the IdP. The IdP authenticates them and sends a signed token back to Databricks. Databricks trusts that token and creates a session.</p>
+
+  <h3>3.1 The Protocols Behind SSO</h3>
+
+  <p>Databricks supports two SSO protocols:</p>
+
+  <p><strong>SAML 2.0 (Security Assertion Markup Language)</strong> is the traditional enterprise federation standard. The IdP issues a signed XML assertion containing the user's identity and attributes. Databricks validates the signature using the IdP's public certificate. SAML is widely supported across all enterprise IdPs and is the most common choice for on-premises or hybrid environments.</p>
+
+  <p><strong>OpenID Connect (OIDC)</strong> is a modern authentication layer built on OAuth 2.0. The IdP issues a JSON Web Token (JWT) rather than an XML assertion. OIDC is lighter, faster, and more developer-friendly. Databricks supports OIDC and it is the preferred protocol for cloud-native IdPs like Okta and Entra ID.</p>
+
+  <h3>3.2 The SSO Authentication Flow</h3>
+
+  <div class="dw">
+    <div class="dw-title">SSO Login Flow — Step by Step</div>
+    <div class="step-flow">
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;">1</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>User navigates to Databricks</h4>
+          <p>Browser opens the workspace URL or accounts console. No password prompt appears from Databricks itself.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);color:#93c5fd;">2</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>Databricks issues SAML/OIDC AuthnRequest</h4>
+          <p>Databricks redirects the browser to the IdP's login endpoint, passing a signed request identifying itself as the service provider.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;">3</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>User authenticates at the IdP</h4>
+          <p>The IdP presents its own login page. The user enters their organizational credentials and completes MFA if configured. Databricks never sees this credential exchange.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);color:#fcd34d;">4</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>IdP returns a signed assertion</h4>
+          <p>After successful authentication, the IdP generates a SAML assertion or OIDC ID token containing the user's email, display name, and any configured attribute mappings. It is cryptographically signed with the IdP's private key.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(6,182,212,.14);border:1px solid rgba(6,182,212,.3);color:#67e8f9;">5</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>Databricks validates the assertion</h4>
+          <p>Databricks verifies the signature using the IdP's public certificate (configured in the SSO settings). It confirms the assertion is not expired and is intended for Databricks (audience check).</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;">6</div>
+        </div>
+        <div class="sf-body">
+          <h4>Session created, user logged in</h4>
+          <p>Databricks looks up the user's account by email, loads their group memberships and permissions, and establishes a session. If JIT provisioning is enabled and no account exists, one is created now.</p>
+        </div>
+      </div>
+    </div>
+    <div class="dw-caption">The user's password never touches Databricks infrastructure at any point in this flow</div>
+  </div>
+
+  <h3>3.3 Unified Login vs Per-Workspace SSO</h3>
+
+  <p>There are two levels at which SSO can be configured in Databricks, and the distinction matters enormously for operational simplicity.</p>
+
+  <p><strong>Unified login (account-level SSO)</strong> is the modern approach. A single SSO configuration at the account level applies automatically to every workspace in the account. When you add a new workspace, it inherits the SSO configuration immediately — no additional setup required. Unified login is the default for all accounts created on a recent platform version. This is what all new deployments should use.</p>
+
+  <p><strong>Per-workspace SSO (legacy)</strong> is the older model where SSO was configured separately in each workspace. This creates a maintenance burden as the workspace count grows, and it means that different workspaces could have different SSO configurations — a security inconsistency that complicates auditing. Per-workspace SSO should be migrated to unified login.</p>
+
+  <div class="dw">
+    <div class="dw-title">Unified Login vs Per-Workspace SSO</div>
+    <div class="grid2">
+      <div class="g-card gc-green">
+        <div class="gc-title" style="color:#6ee7b7;">✅ Unified Login (Account-Level)</div>
+        <ul class="prose">
+          <li>Configure SSO once at the account console</li>
+          <li>All workspaces automatically inherit the config</li>
+          <li>New workspaces added later are covered instantly</li>
+          <li>Single certificate rotation affects all workspaces</li>
+          <li><strong>Recommended for all new deployments</strong></li>
+        </ul>
+      </div>
+      <div class="g-card gc-orange">
+        <div class="gc-title" style="color:#fcd34d;">⚠ Per-Workspace SSO (Legacy)</div>
+        <ul class="prose">
+          <li>Each workspace has its own SSO configuration</li>
+          <li>N workspaces = N SSO setups to maintain</li>
+          <li>Certificate rotation must be done in every workspace</li>
+          <li>Different workspaces could have different IdP configs</li>
+          <li><strong>Migrate to unified login when possible</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3>3.4 What SSO Does and Does Not Do</h3>
+
+  <p>A critical conceptual distinction: SSO handles <em>authentication</em> — the act of proving your identity at login time. It does not handle <em>provisioning</em> — the lifecycle management of user accounts.</p>
+
+  <ul class="prose">
+    <li>SSO <strong>does not</strong> automatically create a Databricks account for a user (unless JIT is also enabled)</li>
+    <li>SSO <strong>does not</strong> synchronize group memberships from the IdP into Databricks</li>
+    <li>SSO <strong>does not</strong> deactivate users when they are removed from the IdP</li>
+    <li>SSO only acts when a user actively tries to log in — it has no background process</li>
+  </ul>
+
+  <p>This is why SSO and SCIM are complementary, not interchangeable. SSO secures the login door; SCIM manages who has a key.</p>
+
+  <h3>3.5 Attribute Mapping in SSO</h3>
+
+  <p>When the IdP returns a SAML assertion or OIDC token, it can include attributes beyond just the email address — the user's display name, department, job title, and custom attributes. Databricks can be configured to map these IdP attributes to Databricks user properties. This is how display names stay synchronized automatically: when an employee changes their name in the IdP, the next SSO login updates it in Databricks.</p>
+
+  <p>However, <strong>group membership cannot be reliably synchronized through SSO attribute mapping alone</strong>. While some IdP configurations can include group claims in the SAML assertion, this approach has size limitations and is unreliable at scale. Proper group synchronization requires SCIM.</p>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 4
+═══════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-label">Section 4</div>
+  <h2>SCIM — Automated Identity Synchronization</h2>
+  <div class="rule"></div>
+
+  <p>SCIM (System for Cross-domain Identity Management) is an open standard protocol (RFC 7643 and RFC 7644) for automating the exchange of user identity information between systems. In the context of Databricks, SCIM is the protocol through which your IdP pushes identity changes — new users, group modifications, departures — directly into the Databricks account, keeping both systems in sync without human intervention.</p>
+
+  <h3>4.1 How SCIM Works</h3>
+
+  <p>SCIM operates over HTTPS using a REST API with a standard data model. The IdP acts as the SCIM client (pushing changes) and Databricks acts as the SCIM server (receiving them). The synchronization can be triggered in two ways:</p>
+
+  <p><strong>Event-driven push:</strong> When a change happens in the IdP — a new user is created, someone is added to a group, an employee is deactivated — the IdP immediately makes a SCIM API call to Databricks to reflect that change. This gives near-real-time synchronization with minimal delay.</p>
+
+  <p><strong>Scheduled polling:</strong> Some IdP integrations run a periodic sync (every few minutes to every few hours) that compares the IdP's current state against Databricks and reconciles any differences. This is less immediate but still vastly better than manual management.</p>
+
+  <div class="dw">
+    <div class="dw-title">SCIM Sync — IdP ↔ Databricks</div>
+    <div class="scim-wrap">
+      <div class="scim-col sc-idp">
+        <div class="sc-title" style="color:#c4b5fd;">🏢 Identity Provider</div>
+        <div class="sc-row sr-idp">👤 alice@co.com</div>
+        <div class="sc-row sr-idp">👤 bob@co.com</div>
+        <div class="sc-row sr-idp">👥 data-engineers</div>
+        <div class="sc-row sr-idp">👥 analysts</div>
+        <div class="sc-row sr-gone">❌ charlie (removed)</div>
+      </div>
+      <div class="scim-mid">
+        <div class="sm-arrow">↔</div>
+        <div class="sm-lbl">SCIM 2.0</div>
+      </div>
+      <div class="scim-col sc-db">
+        <div class="sc-title" style="color:#93c5fd;">🏛 Databricks Account</div>
+        <div class="sc-row sr-db">👤 alice@co.com ✓</div>
+        <div class="sc-row sr-db">👤 bob@co.com ✓</div>
+        <div class="sc-row sr-db">👥 data-engineers ✓</div>
+        <div class="sc-row sr-db">👥 analysts ✓</div>
+        <div class="sc-row sr-deact">⏸ charlie — deactivated</div>
+      </div>
+    </div>
+    <div class="dw-caption">Group memberships, user attributes, and active/inactive status all stay synchronized automatically</div>
+  </div>
+
+  <h3>4.2 What SCIM Synchronizes</h3>
+
+  <p>SCIM synchronizes three categories of data:</p>
+
+  <p><strong>User accounts.</strong> When a user is created in the IdP, SCIM creates a corresponding account in Databricks with the same email, display name, and configured attributes. When a user is removed from the IdP, SCIM deactivates the Databricks account. When a user's name or attributes change in the IdP, SCIM updates the Databricks record.</p>
+
+  <p><strong>Groups and memberships.</strong> SCIM creates account-level groups in Databricks that mirror groups in the IdP. When someone is added to or removed from a group in the IdP, SCIM pushes that change to the corresponding Databricks group. This is the mechanism that keeps permission boundaries in sync with organizational team changes.</p>
+
+  <p><strong>User status.</strong> Whether a user is active or deactivated. This is the critical offboarding signal. When HR removes someone from the IdP, SCIM propagates the deactivation to Databricks.</p>
+
+  <h3>4.3 What SCIM Does NOT Synchronize</h3>
+
+  <ul class="prose">
+    <li><strong>Service principals</strong> — SCIM only syncs user accounts and groups. Service principals are entirely outside SCIM's scope and must be created and managed separately, either through the Databricks console, the Account API, or infrastructure-as-code tools like Terraform.</li>
+    <li><strong>Workspace assignments</strong> — SCIM adds users and groups to the Databricks account. It does not automatically assign them to specific workspaces. After SCIM provisions a user, a workspace admin or automated process must still grant them access to individual workspaces.</li>
+    <li><strong>Unity Catalog permissions</strong> — GRANT and REVOKE statements in Unity Catalog are not touched by SCIM. Permissions must be managed separately through SQL, the console, or the API.</li>
+    <li><strong>Entitlements</strong> — workspace-access, databricks-sql-access, and cluster creation entitlements are not synced from the IdP. These must be managed in Databricks.</li>
+  </ul>
+
+  <h3>4.4 The Employee Lifecycle via SCIM</h3>
+
+  <div class="dw">
+    <div class="dw-title">Complete Identity Lifecycle — Automated</div>
+    <div class="lc">
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);">🎉</div>
+        <div class="lc-txt">New hire<br>added to IdP</div>
+      </div>
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(6,182,212,.14);border:1px solid rgba(6,182,212,.3);">🔄</div>
+        <div class="lc-txt">SCIM creates<br>account</div>
+      </div>
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);">👥</div>
+        <div class="lc-txt">Groups<br>synced</div>
+      </div>
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);">✅</div>
+        <div class="lc-txt">Active<br>& working</div>
+      </div>
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.3);">🚪</div>
+        <div class="lc-txt">Offboard<br>from IdP</div>
+      </div>
+      <div class="lc-node">
+        <div class="lc-circle" style="background:rgba(100,116,139,.14);border:1px solid rgba(100,116,139,.3);">⏸</div>
+        <div class="lc-txt">SCIM<br>deactivates</div>
+      </div>
+    </div>
+    <div class="dw-caption">No Databricks admin steps required at any stage when SCIM is properly configured</div>
+  </div>
+
+  <h3>4.5 SCIM Token Management</h3>
+
+  <p>To configure SCIM, you generate a SCIM token in the Databricks account console and configure it in your IdP. This token is a long-lived credential that grants the IdP the ability to make identity management API calls. Key security considerations:</p>
+
+  <ul class="prose">
+    <li>The SCIM token must be stored securely in the IdP's credential store — not in plaintext configuration files</li>
+    <li>Rotate the SCIM token periodically (every 6–12 months is common practice)</li>
+    <li>The SCIM token should be scoped to the account level only — it has no business interacting with workspace-level APIs</li>
+    <li>Monitor the audit log for unexpected SCIM operations — a compromised SCIM token could be used to create unauthorized users or modify group memberships</li>
+  </ul>
+
+  <h3>4.6 Azure-Specific: Automatic Identity Management</h3>
+
+  <p>On Azure, there is an alternative to the SCIM connector model called <strong>automatic identity management</strong>. When enabled — and it is the default for accounts created on recent Azure Databricks platform versions — Entra ID serves as the direct identity authority. Rather than requiring a separately configured SCIM push connector in Okta or Entra ID, Databricks itself queries Entra ID to resolve group memberships and user status as needed.</p>
+
+  <p>The practical difference: automatic identity management reduces setup complexity because you do not need to configure and maintain a SCIM connector. Databricks reads directly from the Microsoft Graph API using the workspace's managed identity. However, traditional SCIM gives more explicit control over which users and groups are synchronized, and it works identically across all IdPs and all three clouds. For AWS and GCP deployments, SCIM is the only option.</p>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 5
+═══════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-label">Section 5</div>
+  <h2>Just-In-Time (JIT) Provisioning</h2>
+  <div class="rule"></div>
+
+  <p>Just-In-Time provisioning is a lightweight alternative to SCIM where user accounts are created automatically at the moment of first login rather than being pre-provisioned. When a user authenticates via SSO and no matching Databricks account exists for their email address, JIT creates one on the spot.</p>
+
+  <h3>5.1 How JIT Works</h3>
+
+  <div class="dw">
+    <div class="dw-title">JIT Provisioning — First Login</div>
+    <div class="step-flow">
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;">1</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>User attempts first login via SSO</h4>
+          <p>The IdP authenticates them and sends the SAML/OIDC assertion to Databricks.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);color:#93c5fd;">2</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>Databricks checks for existing account</h4>
+          <p>Looks up the email from the assertion in the account-level user directory. No match found.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;">3</div>
+          <div class="sf-line"></div>
+        </div>
+        <div class="sf-body">
+          <h4>Account auto-created from assertion claims</h4>
+          <p>Databricks extracts the email and display name from the assertion and creates a new user account at the account level. No admin action needed.</p>
+        </div>
+      </div>
+      <div class="sf-step">
+        <div class="sf-spine">
+          <div class="sf-num" style="background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3);color:#fcd34d;">4</div>
+        </div>
+        <div class="sf-body">
+          <h4>Login succeeds — but access is minimal</h4>
+          <p>The user has a Databricks account but no workspace assignments, no group memberships, and no permissions. They exist but cannot do anything useful until access is granted.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>5.2 JIT Is Not Enough on Its Own</h3>
+
+  <p>JIT is appealingly simple — it requires no SCIM connector setup — but it has fundamental gaps that make it insufficient as a standalone provisioning strategy for any organization beyond the smallest team.</p>
+
+  <p><strong>No group synchronization.</strong> JIT creates a bare user account with no group memberships. Every group assignment must be done manually after the user first logs in. For organizations with group-based permission models (which all mature Databricks deployments should have), this means an admin must intervene for every new user before they can work.</p>
+
+  <p><strong>No offboarding.</strong> JIT only fires on login. When a user leaves the company and is removed from the IdP, nothing happens in Databricks — their account remains active indefinitely. They can no longer log in via SSO (since their IdP account is gone), but if they have PATs, those tokens continue to work. This is a security risk.</p>
+
+  <p><strong>No pre-provisioning.</strong> Because JIT only triggers on login, you cannot set up a user's permissions before their first visit. Their first login experience is guaranteed to be "I'm in, but I can't do anything." With SCIM, you can configure workspace assignments and group memberships before the user ever opens a browser.</p>
+
+  <p><strong>No service principal support.</strong> Service principals cannot log in via SSO, so JIT never fires for them. They must always be created explicitly.</p>
+
+  <div class="callout c-orange">
+    <span class="c-head">When JIT Is Acceptable</span>
+    <p>JIT is a reasonable starting point for a small team (under 20 people) doing early exploration or a proof-of-concept. Once you have more than a handful of users, multiple workspaces, or any compliance requirements around offboarding, invest the time to configure SCIM. The setup cost is a few hours; the operational benefit is permanent.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 6
+═══════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-label">Section 6</div>
+  <h2>Account-Level vs Workspace-Level Provisioning</h2>
+  <div class="rule"></div>
+
+  <p>This is the most consequential architectural decision in Databricks identity provisioning. The principle is simple but the implications are significant: <strong>all provisioning must happen at the account level, not the workspace level.</strong></p>
+
+  <h3>6.1 The Problem with Workspace-Level Provisioning</h3>
+
+  <p>In older Databricks deployments (pre-2023), SCIM and manual user management were often configured at the workspace level. This was the only option at the time. The workspace maintained its own user directory, its own groups, and its own SCIM endpoint. This legacy architecture has three fundamental problems.</p>
+
+  <p><strong>Workspace-local groups cannot be used in Unity Catalog.</strong> Unity Catalog operates at the account level. When you write <code>GRANT SELECT ON TABLE gold.finance.revenue TO `finance-team`</code>, Unity Catalog looks up <em>finance-team</em> in the account-level identity store. If <em>finance-team</em> is a workspace-local group, Unity Catalog cannot resolve it and the GRANT fails with an error. This is a hard constraint, not a configuration option. Any organization that has been using workspace-level SCIM and then enables Unity Catalog will discover this failure mode immediately.</p>
+
+  <p><strong>Workspace-level SCIM API calls fail when they encounter account groups.</strong> If you have both account-level and workspace-level SCIM configured simultaneously, the workspace-level SCIM connector will encounter account-level groups and fail. The two provisioning paths are incompatible when mixed in the same workspace.</p>
+
+  <p><strong>Identity becomes fragmented across workspaces.</strong> When each workspace has its own user directory, the same person may exist as slightly different records in different workspaces — different display names, different group memberships, different permission states. This fragmentation makes auditing difficult and creates unexpected permission differences between environments.</p>
+
+  <div class="dw">
+    <div class="dw-title">Account-Level vs Workspace-Level Provisioning</div>
+    <div class="grid2">
+      <div class="g-card gc-green">
+        <div class="gc-title" style="color:#6ee7b7;"><span>✅</span> Account-Level SCIM</div>
+        <ul class="prose">
+          <li>Creates <strong>account groups</strong> — usable in Unity Catalog GRANTs</li>
+          <li>One SCIM config serves all workspaces</li>
+          <li>Groups span workspaces</li>
+          <li>Consistent identity across entire account</li>
+          <li>Compatible with identity federation</li>
+        </ul>
+      </div>
+      <div class="g-card gc-red">
+        <div class="gc-title" style="color:#fca5a5;"><span>❌</span> Workspace-Level SCIM (Legacy)</div>
+        <ul class="prose">
+          <li>Creates <strong>workspace-local groups</strong> — blocked by Unity Catalog</li>
+          <li>One SCIM config per workspace</li>
+          <li>Groups isolated to that workspace</li>
+          <li>Identity fragmented across workspaces</li>
+          <li>Fails when account groups are present</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3>6.2 Migrating from Workspace-Level to Account-Level Provisioning</h3>
+
+  <p>Organizations that have been running workspace-level SCIM must migrate to account-level provisioning before Unity Catalog can be fully utilized. Databricks provides tooling for this migration:</p>
+
+  <ul class="prose">
+    <li>Export workspace-local groups and their memberships</li>
+    <li>Recreate them as account-level groups in the account console</li>
+    <li>Update Unity Catalog GRANTs to reference the new account groups</li>
+    <li>Switch the SCIM connector to target the account-level API endpoint</li>
+    <li>Disable workspace-level SCIM after verifying the migration</li>
+  </ul>
+
+  <p>This migration requires careful planning — particularly around the Unity Catalog GRANT updates — but it is a one-time cost that unlocks the full governance model.</p>
+
+  <h3>6.3 The Correct Architecture</h3>
+
+  <div class="dw">
+    <div class="dw-title">Correct Provisioning Architecture</div>
+    <div class="tier-outer">
+      <div class="tier-label">📦 Databricks Account — Identity Source</div>
+      <div class="tier-row">
+        <div class="tier-item ti-u">👤 Users<br><span style="font-size:8.5px;color:var(--muted);">SCIM synced</span></div>
+        <div class="tier-item ti-g">👥 Groups<br><span style="font-size:8.5px;color:var(--muted);">account-level</span></div>
+      </div>
+      <div class="tier-arrow-row">↓ selectively assigned to each workspace ↓</div>
+      <div class="tier-inner">
+        <div class="tier-ws">
+          <div class="tier-ws-title">⚙ Dev</div>
+          <div class="tier-ws-item">alice ✓</div>
+          <div class="tier-ws-item">data-eng ✓</div>
+        </div>
+        <div class="tier-ws">
+          <div class="tier-ws-title">⚙ Staging</div>
+          <div class="tier-ws-item">alice ✓</div>
+          <div class="tier-ws-item">sp-etl ✓</div>
+        </div>
+        <div class="tier-ws">
+          <div class="tier-ws-title">⚙ Prod</div>
+          <div class="tier-ws-item">data-eng ✓</div>
+          <div class="tier-ws-item">sp-prod ✓</div>
+        </div>
+      </div>
+    </div>
+    <div class="dw-caption">One identity definition · assigned to multiple workspaces · usable in Unity Catalog</div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 7
+═══════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="section-label">Section 7</div>
+  <h2>Deactivation vs Deletion</h2>
+  <div class="rule"></div>
+
+  <p>When a user leaves an organization, the instinct may be to delete their Databricks account. This is usually the wrong action. Databricks intentionally distinguishes between deactivation and deletion, and understanding this distinction prevents data loss and permission confusion.</p>
+
+  <h3>7.1 What Deactivation Does</h3>
+
+  <p>Deactivation is a reversible status change. A deactivated user:</p>
+
+  <ul class="prose">
+    <li>Cannot log in via SSO, OAuth, or any other mechanism</li>
+    <li>Cannot make API calls — their tokens return authentication errors</li>
+    <li>Retains all group memberships in Databricks (though they can no longer exercise them)</li>
+    <li>Retains all Unity Catalog permission grants</li>
+    <li>Retains ownership of all objects they created (notebooks, jobs, tables)</li>
+    <li>Can be reactivated at any time, instantly restoring their full prior state</li>
+  </ul>
+
+  <p><strong>When SCIM removes a user from the IdP, it triggers deactivation, not deletion.</strong> This is by design. The rationale is that accidental deactivation — caused by an IdP misconfiguration or a group removal error — should be easily reversible without data loss. If SCIM triggered deletion, a configuration error could permanently orphan objects and lose permission state.</p>
+
+  <h3>7.2 What Deletion Does</h3>
+
+  <p>Deletion is permanent and has significant consequences:</p>
+
+  <ul class="prose">
+    <li>The user account is removed and cannot be recovered</li>
+    <li>All permission grants referencing the deleted user are removed</li>
+    <li>All group memberships are lost</li>
+    <li>Objects the user owned become <em>orphaned</em> — they exist but have no owner. This causes management problems because nobody can modify or delete them without admin intervention.</li>
+    <li>Audit log entries referencing the user's email remain, but the identity is gone from the live system</li>
+  </ul>
+
+  <div class="dw">
+    <div class="dw-title">Deactivation vs Deletion — Impact Comparison</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Consequence</th>
+            <th>Deactivate</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Can log in</td><td class="n">✗ Blocked</td><td class="n">✗ Blocked</td></tr>
+          <tr><td>API tokens work</td><td class="n">✗ Blocked</td><td class="n">✗ Blocked</td></tr>
+          <tr><td>Group memberships preserved</td><td class="y">✓ Yes</td><td class="n">✗ Removed</td></tr>
+          <tr><td>UC permission grants preserved</td><td class="y">✓ Yes</td><td class="n">✗ Removed</td></tr>
+          <tr><td>Object ownership intact</td><td class="y">✓ Yes</td><td class="n">✗ Orphaned</td></tr>
+          <tr><td>Reversible</td><td class="y">✓ Yes</td><td class="n">✗ Permanent</td></tr>
+          <tr><td>Account-level identity removed</td><td class="n">✗ Stays</td><td class="y">✓ Gone</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>7.3 When to Use Each</h3>
+
+  <p><strong>Use deactivation for:</strong> employee offboarding (SCIM does this automatically), temporary leave (parental leave, sabbatical, medical leave), contract end when re-engagement is possible, and any situation where permission state should be preserved.</p>
+
+  <p><strong>Use deletion only for:</strong> test accounts created for demos or labs that were never granted real permissions, GDPR or data subject access requests that require complete identity removal, and cleanup of orphaned accounts with no meaningful permissions or object ownership.</p>
+
+  <div class="callout c-orange">
+    <span class="c-head">The Returning Employee Problem</span>
+    <p>An engineer takes six months of parental leave. SCIM deactivates their account when HR marks them as on leave. When they return, HR updates the IdP, SCIM reactivates the Databricks account, and all their group memberships, permissions, and object ownership are exactly as they left them. If deletion had been used instead, someone would have had to manually reconstruct their entire permission set — assuming they could even remember what it was.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 8
+═══════════════════════════════════════ -->
+<div class="section" id="s8">
+  <div class="section-label">Section 8</div>
+  <h2>Emergency Access</h2>
+  <div class="rule"></div>
+
+  <p>Once SSO is the sole authentication mechanism for Databricks, you have introduced a critical dependency: if the IdP has an outage, nobody can log in — including account admins who need to investigate or remediate issues. Emergency access is the break-glass mechanism that prevents this scenario from becoming a lockout.</p>
+
+  <h3>8.1 What Emergency Access Is</h3>
+
+  <p>Account admins can designate up to <strong>20 users</strong> as emergency access accounts. These users are exempt from the SSO requirement and can sign in directly to Databricks using a password and MFA, even when the IdP is unreachable or misconfigured.</p>
+
+  <p>Emergency access accounts are configured in the account console under Settings → Single Sign-On → Emergency access. They are specifically intended for IdP outages, SSO misconfigurations, and locked-out scenarios — not for routine daily use.</p>
+
+  <h3>8.2 Designing Emergency Access Correctly</h3>
+
+  <p>Emergency access accounts need careful design. Several principles apply:</p>
+
+  <p><strong>Use dedicated accounts, not primary admin accounts.</strong> Emergency accounts should be separate identities from your day-to-day admin accounts. If an admin's primary account is also their emergency account and their IdP credentials are compromised, the attacker can use the emergency path to bypass MFA requirements that the IdP would otherwise enforce.</p>
+
+  <p><strong>Apply strong passwords and MFA.</strong> Since emergency accounts bypass SSO, they rely on Databricks-native authentication. Use long, unique passwords stored in a secrets manager, and configure MFA on the Databricks account itself.</p>
+
+  <p><strong>Restrict membership to the minimum necessary.</strong> Not every admin needs emergency access. Two to three people with clearly defined responsibilities is sufficient for most organizations.</p>
+
+  <p><strong>Test emergency access before you need it.</strong> Configure emergency accounts and actually log in with them periodically. You do not want to discover a misconfiguration during an actual IdP outage.</p>
+
+  <p><strong>Audit emergency access usage.</strong> Every login via an emergency account should appear in the audit log. Configure alerts for emergency account logins — in normal operations they should be rare. Unexpected logins are a security signal.</p>
+
+  <div class="grid2" style="margin-top:20px;">
+    <div class="g-card gc-green">
+      <div class="gc-title" style="color:#6ee7b7;"><span>✅</span> Good Emergency Access Setup</div>
+      <ul class="prose">
+        <li>2–3 designated emergency users</li>
+        <li>Separate dedicated accounts (not daily accounts)</li>
+        <li>Passwords in a hardware-backed secrets vault</li>
+        <li>MFA enforced at the Databricks level</li>
+        <li>Regular login tests (quarterly)</li>
+        <li>Alerts configured for any usage</li>
+      </ul>
+    </div>
+    <div class="g-card gc-red">
+      <div class="gc-title" style="color:#fca5a5;"><span>❌</span> Poor Emergency Access Setup</div>
+      <ul class="prose">
+        <li>No emergency accounts configured at all</li>
+        <li>20 emergency users "just in case"</li>
+        <li>Passwords written in a shared doc</li>
+        <li>Never tested before an actual outage</li>
+        <li>Same account used for daily admin work</li>
+        <li>No audit alerts configured</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout c-blue">
+    <span class="c-head">The 20-User Limit Is a Maximum, Not a Target</span>
+    <p>Databricks allows up to 20 emergency users, but this is a ceiling, not a recommendation. More emergency accounts means a larger attack surface for password-based attacks. Start with two or three. You can always add more if operational requirements demand it.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 9
+═══════════════════════════════════════ -->
+<div class="section" id="s9">
+  <div class="section-label">Section 9</div>
+  <h2>Provisioning Service Principals</h2>
+  <div class="rule"></div>
+
+  <p>Service principals are deliberately excluded from SCIM synchronization. This is an intentional design choice by Databricks, and understanding the rationale clarifies how service principals should be managed.</p>
+
+  <h3>9.1 Why SCIM Does Not Sync Service Principals</h3>
+
+  <p>SCIM is built on the premise that your IdP is the authoritative source for organizational identities. Service principals are not organizational identities in the HR sense — they represent automated systems, pipelines, and applications. Most IdPs do not have a coherent model for non-human machine identities that maps cleanly to the Databricks service principal concept. Even if you define app registrations or service accounts in your IdP, the lifecycle, permissions, and authentication mechanisms for service principals are different enough from users that a SCIM-based synchronization would be limiting rather than helpful.</p>
+
+  <h3>9.2 How Service Principals Are Created</h3>
+
+  <p>Service principals must be created through one of these channels:</p>
+
+  <p><strong>Databricks account console.</strong> The manual approach: Account console → User management → Service principals → Add service principal. Good for one-off or infrequent creation.</p>
+
+  <p><strong>Databricks Account API.</strong> The programmatic approach. Useful for creating service principals as part of an automated onboarding script or a CI/CD pipeline bootstrap process.</p>
+
+  <p><strong>Terraform (databricks provider).</strong> The infrastructure-as-code approach, which is the most robust for production environments. Service principals defined in Terraform are version-controlled, auditable, and part of the same deployment process as the workspaces and permissions they support. This is the recommended approach for organizations managing more than a handful of service principals.</p>
+
+  <h3>9.3 Service Principal Lifecycle Management Without SCIM</h3>
+
+  <p>Because SCIM does not handle service principals, their lifecycle must be managed explicitly. Best practices include:</p>
+
+  <ul class="prose">
+    <li><strong>Name service principals descriptively</strong> — <em>sp-etl-nightly-refresh</em> is vastly better than <em>sp-001</em> for audit log analysis and incident response</li>
+    <li><strong>Assign ownership clearly</strong> — each service principal should have a documented owner (a team or a specific role), so there is always a person responsible for rotating its secrets and reviewing its permissions</li>
+    <li><strong>Deactivate rather than delete</strong> when a pipeline is deprecated — this prevents orphaned object ownership problems identical to those caused by deleting user accounts</li>
+    <li><strong>Rotate OAuth secrets on a schedule</strong> — unlike SSO sessions that refresh from the IdP, service principal OAuth secrets are long-lived credentials that must be rotated manually or via automation</li>
+    <li><strong>Audit regularly</strong> — use system audit tables to identify service principals that have not made API calls in 90+ days. These are candidates for deactivation</li>
+  </ul>
+
+  <div class="callout c-purple">
+    <span class="c-head">The Terraform Pattern</span>
+    <p>Defining service principals in Terraform means their creation, workspace assignments, group memberships, and even their OAuth secret rotation can be handled through pull requests and CI/CD pipelines. When a service principal is no longer needed, the Terraform resource is removed, a PR is reviewed, and the principal is cleanly deactivated. This brings the same version-controlled, peer-reviewed discipline to machine identity management that good engineering teams apply to infrastructure.</p>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 10
+═══════════════════════════════════════ -->
+<div class="section" id="s10">
+  <div class="section-label">Section 10</div>
+  <h2>Comparison and Decision Framework</h2>
+  <div class="rule"></div>
+
+  <p>The three provisioning approaches — SCIM, JIT, and manual — are not mutually exclusive. Most production deployments use a combination. The question is which to use for what purpose.</p>
+
+  <h3>10.1 Side-by-Side Comparison</h3>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>SCIM</th>
+          <th>JIT</th>
+          <th>Manual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Creates user accounts automatically</td><td class="y">✓ Yes</td><td class="p">~ On first login</td><td class="n">✗ No</td></tr>
+        <tr><td>Syncs group memberships</td><td class="y">✓ Yes</td><td class="n">✗ No</td><td class="n">✗ No</td></tr>
+        <tr><td>Deactivates on offboarding</td><td class="y">✓ Yes</td><td class="n">✗ No</td><td class="n">✗ No</td></tr>
+        <tr><td>Pre-provisions before first login</td><td class="y">✓ Yes</td><td class="n">✗ No</td><td class="y">✓ Yes</td></tr>
+        <tr><td>Works for service principals</td><td class="n">✗ No</td><td class="n">✗ No</td><td class="y">✓ Yes</td></tr>
+        <tr><td>Scales to large orgs</td><td class="y">✓ Yes</td><td class="p">~ Limited</td><td class="n">✗ No</td></tr>
+        <tr><td>Requires IdP configuration</td><td class="y">✓ Yes</td><td class="p">~ SSO only</td><td class="n">✗ No</td></tr>
+        <tr><td>Account-level groups produced</td><td class="y">✓ Yes (when correct)</td><td class="n">✗ No groups</td><td class="y">✓ Yes</td></tr>
+        <tr><td>Risk of orphaned accounts</td><td class="n">✗ Low</td><td class="y">⚠ High</td><td class="y">⚠ High</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>10.2 Decision Framework by Organization Maturity</h3>
+
+  <div class="grid3">
+    <div class="g-card gc-neutral">
+      <div class="gc-title" style="color:#94a3b8;"><span>🌱</span> Early Stage<br><span style="font-size:10px;font-weight:400;">1–10 users</span></div>
+      <ul class="prose">
+        <li>SSO + JIT is acceptable</li>
+        <li>Manual group management</li>
+        <li>Plan SCIM migration early</li>
+        <li>Document what you create</li>
+      </ul>
+    </div>
+    <div class="g-card gc-blue">
+      <div class="gc-title" style="color:#93c5fd;"><span>📈</span> Growing<br><span style="font-size:10px;font-weight:400;">10–100 users</span></div>
+      <ul class="prose">
+        <li>SSO + SCIM essential now</li>
+        <li>Account-level groups only</li>
+        <li>Service principals via API</li>
+        <li>Emergency access configured</li>
+      </ul>
+    </div>
+    <div class="g-card gc-purple">
+      <div class="gc-title" style="color:#c4b5fd;"><span>🏢</span> Enterprise<br><span style="font-size:10px;font-weight:400;">100+ users</span></div>
+      <ul class="prose">
+        <li>SSO + SCIM mandatory</li>
+        <li>Service principals in Terraform</li>
+        <li>Automated workspace assignments</li>
+        <li>Audit alerts configured</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout c-green">
+    <span class="c-head">The Gold Standard Stack</span>
+    <ul class="prose">
+      <li>SSO with unified login — secures all user authentication across all workspaces</li>
+      <li>SCIM at the account level — automates user and group lifecycle</li>
+      <li>Service principals managed via Terraform — version-controlled machine identity</li>
+      <li>Emergency access for 2–3 accounts — break-glass protection</li>
+      <li>Audit log alerts for anomalous provisioning events — monitoring the monitors</li>
+    </ul>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 11
+═══════════════════════════════════════ -->
+<div class="section" id="s11">
+  <div class="section-label">Section 11</div>
+  <h2>Common Misconceptions</h2>
+  <div class="rule"></div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "SSO and SCIM are the same thing — if I have SSO, I have automated provisioning."</div>
+    <div class="mc-right">SSO handles authentication at login time only. SCIM handles identity lifecycle: creating accounts, syncing group memberships, and deactivating users when they leave. SSO alone does none of this. You need both, and they do entirely different jobs.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "If I configure SCIM at the workspace level, it's equivalent to account-level SCIM."</div>
+    <div class="mc-right">Workspace-level SCIM creates workspace-local groups, which cannot be used in Unity Catalog GRANT statements. Account-level SCIM creates account groups, which work everywhere. These are fundamentally different outcomes. Always configure SCIM at the account level.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "SCIM syncs service principals along with users."</div>
+    <div class="mc-right">SCIM only syncs user accounts and groups. Service principals are entirely outside SCIM's scope and must be managed separately — via the Databricks console, the Account API, or Terraform.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "When SCIM removes a user, it deletes their account and all their data."</div>
+    <div class="mc-right">SCIM triggers deactivation, not deletion. A deactivated user cannot log in or make API calls, but their group memberships, permission grants, and object ownership are completely preserved. Reactivating them later restores everything instantly.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "JIT provisioning is good enough for a production environment."</div>
+    <div class="mc-right">JIT does not synchronize groups, does not deactivate users on offboarding, and does not pre-provision accounts. For any environment with compliance requirements around data access or employee offboarding, JIT alone is insufficient. SCIM is required.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "Emergency access means having 20 backup admin accounts just to be safe."</div>
+    <div class="mc-right">The 20-user limit is a maximum, not a recommendation. More emergency accounts means a larger attack surface for password-based credential attacks. Two to three dedicated, well-secured emergency accounts is the right configuration for most organizations.</div>
+  </div>
+
+  <div class="misconception">
+    <div class="mc-wrong">❌ "SCIM automatically assigns users to workspaces."</div>
+    <div class="mc-right">SCIM adds users and groups to the Databricks account. It does not assign them to specific workspaces. Workspace access must be granted separately — either by adding individual users or groups to workspace permissions, or through an automated process that runs after SCIM provisioning.</div>
+  </div>
+</div>
+
+<hr>
+
+<!-- ═══════════════════════════════════════
+     SECTION 12
+═══════════════════════════════════════ -->
+<div class="section" id="s12">
+  <div class="section-label">Section 12</div>
+  <h2>Summary</h2>
+  <div class="rule"></div>
+
+  <p>Identity provisioning is the operational layer that keeps your identity model synchronized with organizational reality. Without it, the two-tier account/workspace architecture from Module 1 becomes an administrative burden rather than a security asset.</p>
+
+  <p>The three provisioning mechanisms serve distinct purposes. <strong>SSO</strong> secures the authentication door — users prove their identity through the IdP rather than a Databricks-managed password. <strong>SCIM</strong> automates the lifecycle — new hires get accounts, departures get deactivated, group changes propagate automatically. <strong>JIT</strong> fills the gap for first-time logins when SCIM has not yet run, but is insufficient as a standalone strategy for any mature organization.</p>
+
+  <p>The single most consequential architectural decision in this module is where provisioning is configured: it must be at the account level. Workspace-level SCIM creates workspace-local groups that are incompatible with Unity Catalog, fragmenting identity across workspaces and breaking data governance. Once provisioning is correctly configured at the account level, with account-level groups, the entire Databricks identity model — cross-workspace access, Unity Catalog GRANTs, privilege inheritance through nested groups — works as designed.</p>
+
+  <p>Service principals remain outside the SCIM model by design and require explicit creation and lifecycle management. Terraform is the recommended tool for managing service principal identity at scale, bringing the same version-control discipline to machine identity that good engineering teams apply to infrastructure.</p>
+
+  <p>Emergency access is the safety net that ensures a provisioning outage (IdP down, SSO misconfigured) does not become a total platform lockout. Configure it before you need it, test it periodically, and restrict it to a small number of dedicated accounts.</p>
+
+  <div class="callout c-blue">
+    <span class="c-head">Module 2 Core Principle</span>
+    <p>Your Identity Provider is the source of truth. Databricks should be a synchronized mirror of that truth — not a separately maintained identity store. When these two systems drift apart, security gaps appear and compliance becomes impossible to prove. SSO + account-level SCIM is the mechanism that prevents that drift.</p>
+  </div>
+
+  <!-- CHECKPOINT -->
+  <div class="checkpoint" style="margin-top:44px;">
+    <div class="cp-title">✅ Module 2 — Checkpoint Questions</div>
+    <div class="cp-q"><span class="cp-q-num">01</span>What is the fundamental difference between what SSO and SCIM each handle? Why do you need both?</div>
+    <div class="cp-q"><span class="cp-q-num">02</span>What happens in Databricks when a user is removed from Okta and SCIM is configured? What happens to their permissions, group memberships, and object ownership?</div>
+    <div class="cp-q"><span class="cp-q-num">03</span>You configure SCIM at the workspace level and it runs successfully for six months. Then you enable Unity Catalog. What problem do you immediately encounter, and why?</div>
+    <div class="cp-q"><span class="cp-q-num">04</span>An engineer leaves for a six-month sabbatical and will return. Should you deactivate or delete their Databricks account? Why?</div>
+    <div class="cp-q"><span class="cp-q-num">05</span>SCIM provisions a new user to the Databricks account. Can they now log into the dev workspace? What additional step is required?</div>
+    <div class="cp-q"><span class="cp-q-num">06</span>Your organization runs JIT provisioning and your IdP is Okta. A data engineer leaves the company and is removed from Okta. What happens to their Databricks access?</div>
+    <div class="cp-q"><span class="cp-q-num">07</span>You need to create a service principal for a new ETL pipeline. SCIM is running. Does SCIM create it for you? If not, what are the recommended options for creating it?</div>
+    <div class="cp-q"><span class="cp-q-num">08</span>Why should emergency access accounts be separate identities from your day-to-day admin accounts?</div>
+  </div>
+
+  <!-- BRIDGE -->
+  <div class="bridge" style="margin-top:40px;">
+    <div class="bridge-arrow">→</div>
+    <div class="bridge-txt">
+      Identities are now provisioned, synchronized, and governed by their lifecycle. The next question is: once a user or service principal is in Databricks, <strong>how do they prove their identity programmatically</strong> — when calling APIs, using the CLI, or running automated jobs? That is the subject of <strong>Module 3: Authentication Mechanisms — OAuth, PATs & Unified Auth.</strong>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+</body>
+</html>

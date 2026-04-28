@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 7 — Auditing & Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-orange { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box.purple { background: rgba(139,92,246,0.06); border-color: var(--accent3); color: #c4b5fd; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── DIAGRAM: Big-picture flow ── */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    margin-bottom: 8px;
+  }
+  .flow-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    padding: 14px 14px;
+    min-width: 110px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .flow-box .fb-icon { font-size: 18px; margin-bottom: 6px; }
+  .flow-box .fb-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+  .flow-arrow {
+    color: var(--dim);
+    font-size: 18px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .fb-events { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.35); color: #c4b5fd; }
+  .fb-platform { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .fb-systables { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .fb-query { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .fb-action { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+
+  /* ── DIAGRAM: System tables structure ── */
+  .systables-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 0;
+    max-width: 700px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .systables-root {
+    background: rgba(59,130,246,0.12);
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .systables-root-icon { font-size: 24px; margin-bottom: 8px; }
+  .systables-root-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #93c5fd;
+    margin-bottom: 4px;
+  }
+  .systables-root-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .systables-children {
+    background: var(--bg3);
+    padding: 16px;
+  }
+  .schema-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(30,45,69,0.5);
+  }
+  .schema-row:last-child { margin-bottom: 0; }
+  .schema-name {
+    font-family: 'DM Mono', monospace;
+    color: #93c5fd;
+    font-weight: 500;
+    min-width: 130px;
+  }
+  .schema-desc {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  /* ── DIAGRAM: Audit row anatomy ── */
+  .anatomy {
+    background: #080d16;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    overflow-x: auto;
+  }
+  .anatomy-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .anatomy-row:last-child { border-bottom: none; }
+  .anatomy-key {
+    color: #c4b5fd;
+    font-weight: 500;
+  }
+  .anatomy-val {
+    color: #94a3b8;
+  }
+  .anatomy-val .lit { color: #86efac; }
+  .anatomy-val .num { color: #fcd34d; }
+  .anatomy-val .nested { color: #67e8f9; }
+
+  /* ── DIAGRAM: Three lenses ── */
+  .lenses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .lens-card {
+    border-radius: 10px;
+    padding: 20px 18px;
+    text-align: left;
+    border: 1px solid;
+  }
+  .lens-icon { font-size: 22px; margin-bottom: 10px; }
+  .lens-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .lens-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .lens-list { list-style: none; }
+  .lens-list li {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 3px 0;
+    line-height: 1.5;
+  }
+  .lens-detective { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25); }
+  .lens-detective .lens-title { color: #fca5a5; }
+  .lens-auditor { background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.25); }
+  .lens-auditor .lens-title { color: #93c5fd; }
+  .lens-operator { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.25); }
+  .lens-operator .lens-title { color: #6ee7b7; }
+
+  /* ── DIAGRAM: Maturity ladder ── */
+  .ladder {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .ladder-step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 4px;
+  }
+  .ladder-num {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .ladder-content {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .ladder-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .ladder-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .ladder-step.lvl-0 .ladder-num { color: #ef4444; }
+  .ladder-step.lvl-1 .ladder-num { color: #f59e0b; }
+  .ladder-step.lvl-2 .ladder-num { color: #3b82f6; }
+  .ladder-step.lvl-3 .ladder-num { color: #8b5cf6; }
+  .ladder-step.lvl-4 .ladder-num { color: #10b981; }
+
+  /* ── DIAGRAM: Coverage map (per module) ── */
+  .coverage-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .cov-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .cov-mod {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .cov-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .cov-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.mono { font-family: 'DM Mono', monospace; font-size: 11px; color: #93c5fd; }
+  td.action-mono { font-family: 'DM Mono', monospace; font-size: 11px; color: #c4b5fd; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #080d16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 16px 0;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .code-block .c { color: #475569; }
+  .code-block .k { color: #c4b5fd; }
+  .code-block .s { color: #86efac; }
+  .code-block .n { color: #fcd34d; }
+
+  /* ── CHECKPOINT ── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* ── NAV BAR ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 7</div>
+  <h1>Auditing & Monitoring<br>System Tables · Diagnostic Queries</h1>
+  <p>The closing loop of the security model — verify that the layers below actually work, investigate incidents when they happen, and prove compliance with evidence rather than assertions.</p>
+  <div>
+    <span class="pill pill-blue">📊 System Tables</span>
+    <span class="pill pill-purple">🔍 Audit Log</span>
+    <span class="pill pill-cyan">📈 Information Schema</span>
+    <span class="pill pill-orange">🛡 Compliance</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why Auditing Matters</div>
+        <div class="toc-item"><span>02</span>System Tables</div>
+        <div class="toc-item"><span>03</span>Audit Log Anatomy</div>
+        <div class="toc-item"><span>04</span>Information Schema</div>
+        <div class="toc-item"><span>05</span>Three Lenses</div>
+        <div class="toc-item"><span>06</span>Query History & Lineage</div>
+        <div class="toc-item"><span>07</span>Maturity Ladder</div>
+        <div class="toc-item"><span>08</span>Limits</div>
+        <div class="toc-item"><span>09</span>Cross-Module Map</div>
+        <div class="toc-item"><span>10</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Foundations</div>
+    <h2>Why Auditing Closes the Loop</h2>
+    <div class="divider"></div>
+    <p>Modules 1 through 6 built a security stack: identity, provisioning, authentication, workspace ACLs, Unity Catalog grants, and external storage governance. Each layer was designed to <em>prevent</em> unauthorized access. But prevention alone is never sufficient.</p>
+    <p>Three questions remain that prevention cannot answer:</p>
+    <ul class="clean">
+      <li><strong>Did it work?</strong> Are your controls actually being applied — or has configuration drift quietly opened gaps?</li>
+      <li><strong>What happened?</strong> When an incident occurs, can you reconstruct events with timestamps, IPs, and parameters?</li>
+      <li><strong>Who did it?</strong> Can you attribute every meaningful action to a specific principal?</li>
+    </ul>
+    <p>Auditing answers all three. It transforms Databricks from a system you <em>configure and hope</em> into a system you can <em>verify and prove</em>.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Big Picture — Events to Action</div>
+      <div class="flow-row">
+        <div class="flow-box fb-events">
+          <div class="fb-icon">⚡</div>
+          <div>Events</div>
+          <div class="fb-label">login · grant · query</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-platform">
+          <div class="fb-icon">⚙</div>
+          <div>Platform<br>Capture</div>
+          <div class="fb-label">~minutes latency</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-systables">
+          <div class="fb-icon">📊</div>
+          <div>System<br>Tables</div>
+          <div class="fb-label">Delta · UC governed</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-query">
+          <div class="fb-icon">🔍</div>
+          <div>SQL<br>Queries</div>
+          <div class="fb-label">notebook · dashboard</div>
+        </div>
+        <div class="flow-arrow">⟶</div>
+        <div class="flow-box fb-action">
+          <div class="fb-icon">🛡</div>
+          <div>Insight<br>& Action</div>
+          <div class="fb-label">alert · revoke · fix</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Key Mental Model</strong>
+      Auditing is the <strong>verification layer</strong> for every prior module. Identity hygiene, authentication patterns, ACL changes, Unity Catalog grants, external location modifications — every one is testable, monitorable, and improvable through the same SQL queries.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Architecture</div>
+    <h2>The System Tables</h2>
+    <div class="divider"></div>
+    <p>Databricks exposes operational and audit data through <strong>system tables</strong> — Delta tables in a special account-managed catalog called <code>system</code>. They are governed by Unity Catalog, queryable with standard SQL, and updated continuously by the platform itself.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The system Catalog — Schemas That Matter for Security</div>
+      <div class="systables-grid">
+        <div class="systables-root">
+          <div class="systables-root-icon">🗄</div>
+          <div class="systables-root-title">system</div>
+          <div class="systables-root-sub">account-scoped<br>read-only · UC-governed</div>
+        </div>
+        <div class="systables-children">
+          <div class="schema-row">
+            <span class="schema-name">.access</span>
+            <span class="schema-desc">audit log · table & column lineage · network access</span>
+          </div>
+          <div class="schema-row">
+            <span class="schema-name">.information_schema</span>
+            <span class="schema-desc">current grants · catalog/schema/table metadata · tags</span>
+          </div>
+          <div class="schema-row">
+            <span class="schema-name">.query</span>
+            <span class="schema-desc">SQL statement history · text · duration · executor</span>
+          </div>
+          <div class="schema-row">
+            <span class="schema-name">.compute</span>
+            <span class="schema-desc">cluster events · warehouse events · node history</span>
+          </div>
+          <div class="schema-row">
+            <span class="schema-name">.billing</span>
+            <span class="schema-desc">DBU consumption · price · usage by SKU</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Properties That Matter</h3>
+    <ul class="clean">
+      <li><strong>Read-only.</strong> SELECT only. The platform owns the write path.</li>
+      <li><strong>Account-scoped, workspace-visible.</strong> Data spans all workspaces in the account; queries can return events from any of them with the right grants.</li>
+      <li><strong>Enabled per-schema.</strong> Most schemas must be explicitly enabled by an account admin. No retroactive backfill — historical data starts only from the enable date.</li>
+      <li><strong>UC-governed.</strong> Access is via standard <code>GRANT</code> statements. By default only account admins can read.</li>
+      <li><strong>Latency is non-zero.</strong> Events typically appear within minutes; documented upper bound around 15 minutes.</li>
+    </ul>
+
+    <h3>Retention</h3>
+    <p>The default retention for <code>system.access.audit</code> is <strong>365 days</strong>. For longer regulatory retention (SOX, HIPAA, PCI-DSS), build a downstream pipeline that copies audit data into a separate archive catalog. Other system schemas have their own retention windows — most around one year, some shorter.</p>
+
+    <div class="info-box orange">
+      <strong>⚠ Plan for Retention Early</strong>
+      If your compliance regime requires multi-year audit retention, build the archive pipeline <em>now</em>. Discovering at month thirteen that the evidence you need is gone is a painful lesson.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — Audit Log</div>
+    <h2>Anatomy of <code style="font-size:22px;">system.access.audit</code></h2>
+    <div class="divider"></div>
+    <p>Every meaningful event in Databricks is recorded here. Every API call, every login, every cluster start, every <code>GRANT</code>, every notebook open, every SQL query. The schema is intentionally generic so that thousands of distinct event types share one table — the cost is that you must learn to navigate it.</p>
+
+    <h3>A Sample Audit Row</h3>
+
+    <div class="anatomy">
+      <div class="anatomy-row">
+        <span class="anatomy-key">event_time</span>
+        <span class="anatomy-val"><span class="lit">2026-04-27T14:32:18Z</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">event_date</span>
+        <span class="anatomy-val"><span class="lit">2026-04-27</span> <span style="color:var(--muted);">// partitioned</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">workspace_id</span>
+        <span class="anatomy-val"><span class="num">1234567890</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">service_name</span>
+        <span class="anatomy-val"><span class="lit">"unityCatalog"</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">action_name</span>
+        <span class="anatomy-val"><span class="lit">"getTable"</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">user_identity</span>
+        <span class="anatomy-val"><span class="nested">{ email: "alice@co.com", subject_type: "USER" }</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">request_params</span>
+        <span class="anatomy-val"><span class="nested">{ full_name_arg: "gold.finance.transactions" }</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">response</span>
+        <span class="anatomy-val"><span class="nested">{ status_code: 200, error_message: null }</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">source_ip_address</span>
+        <span class="anatomy-val"><span class="lit">"10.42.7.91"</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">user_agent</span>
+        <span class="anatomy-val"><span class="lit">"databricks-cli/0.215.0"</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">audit_level</span>
+        <span class="anatomy-val"><span class="lit">"WORKSPACE_LEVEL"</span></span>
+      </div>
+      <div class="anatomy-row">
+        <span class="anatomy-key">request_id</span>
+        <span class="anatomy-val"><span class="lit">"req-abc-123"</span> <span style="color:var(--muted);">// correlate multi-step flows</span></span>
+      </div>
+    </div>
+
+    <h3>The Service / Action Taxonomy</h3>
+    <p>Mastering the audit log means knowing which <code>service_name</code> and <code>action_name</code> pairs map to the activity you care about.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Concern</th>
+          <th>Service</th>
+          <th>Representative Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Login & SSO</td>
+          <td class="mono">accounts</td>
+          <td class="action-mono">login · logout · tokenLogin</td>
+        </tr>
+        <tr>
+          <td>Identity provisioning</td>
+          <td class="mono">accounts</td>
+          <td class="action-mono">createUser · deactivateUser · addPrincipalToGroup</td>
+        </tr>
+        <tr>
+          <td>Token lifecycle</td>
+          <td class="mono">workspace</td>
+          <td class="action-mono">generateDbToken · revokeDbToken</td>
+        </tr>
+        <tr>
+          <td>Workspace permissions</td>
+          <td class="mono">workspace · accounts</td>
+          <td class="action-mono">setPermissions · iamSetWorkspaceAdmin</td>
+        </tr>
+        <tr>
+          <td>Unity Catalog grants</td>
+          <td class="mono">unityCatalog</td>
+          <td class="action-mono">updatePermissions · updateMetastoreAssignment</td>
+        </tr>
+        <tr>
+          <td>Data access</td>
+          <td class="mono">unityCatalog</td>
+          <td class="action-mono">getTable · createTable · generateTemporaryTableCredential</td>
+        </tr>
+        <tr>
+          <td>External locations</td>
+          <td class="mono">unityCatalog</td>
+          <td class="action-mono">createExternalLocation · updateExternalLocation</td>
+        </tr>
+        <tr>
+          <td>Compute lifecycle</td>
+          <td class="mono">clusters · sqlanalytics</td>
+          <td class="action-mono">create · start · terminate · permanentDelete</td>
+        </tr>
+        <tr>
+          <td>Job execution</td>
+          <td class="mono">jobs</td>
+          <td class="action-mono">create · runNow · runSucceeded · runFailed</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Reading <code>request_params</code> Correctly</h3>
+    <p>The <code>request_params</code> field is a <code>MAP&lt;STRING,STRING&gt;</code> with action-specific keys. Different actions use different keys — so any production query that touches it should pin the action:</p>
+
+    <div class="code-block">
+<span class="k">SELECT</span> event_time, user_identity.email, request_params[<span class="s">'full_name_arg'</span>] <span class="k">AS</span> table_name
+<span class="k">FROM</span> system.access.audit
+<span class="k">WHERE</span> service_name = <span class="s">'unityCatalog'</span>
+  <span class="k">AND</span> action_name = <span class="s">'getTable'</span>          <span class="c">-- pin the action</span>
+  <span class="k">AND</span> event_date >= current_date() - <span class="k">INTERVAL</span> <span class="n">7</span> <span class="k">DAYS</span>
+<span class="k">ORDER BY</span> event_time <span class="k">DESC</span>;
+    </div>
+
+    <div class="info-box red">
+      <strong>⚠ Common Mistake</strong>
+      Treating <code>request_params</code> as if it had a fixed schema. It does not. Two events with the same service but different actions can have completely different keys. Always pin <code>action_name</code> in the WHERE.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — Current State</div>
+    <h2>Information Schema</h2>
+    <div class="divider"></div>
+    <p>The audit log tells you <em>what changed and when</em>. The information schema tells you <em>what is true right now</em>. Both perspectives matter.</p>
+    <p>To answer "who has SELECT on this sensitive table?", you do not want to scan a year of audit events and replay every grant. You want a single query against the current state — that is what <code>system.information_schema</code> is for.</p>
+
+    <h3>Key Tables</h3>
+    <ul class="clean">
+      <li><code>catalog_privileges</code> — current grants at the catalog level</li>
+      <li><code>schema_privileges</code> — current grants at the schema level</li>
+      <li><code>table_privileges</code> — current grants on tables and views</li>
+      <li><code>routine_privileges</code> — grants on functions and procedures</li>
+      <li><code>volume_privileges</code> — grants on volumes</li>
+      <li><code>tables · columns</code> — metadata including external tables and storage paths</li>
+      <li><code>table_tags · column_tags</code> — governance tags applied to assets</li>
+    </ul>
+
+    <h3>Audit Log vs Information Schema</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>Best Source</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Who has SELECT on table X right now?</td>
+          <td class="mono">information_schema</td>
+          <td>Current state · single query</td>
+        </tr>
+        <tr>
+          <td>Who granted SELECT on table X, and when?</td>
+          <td class="mono">access.audit</td>
+          <td>Historical event with timestamp</td>
+        </tr>
+        <tr>
+          <td>Who actually queried table X yesterday?</td>
+          <td class="mono">access.audit</td>
+          <td>Per-event access trail</td>
+        </tr>
+        <tr>
+          <td>Every catalog with ALL PRIVILEGES grants?</td>
+          <td class="mono">information_schema</td>
+          <td>State scan · no time filter needed</td>
+        </tr>
+        <tr>
+          <td>Has anyone elevated themselves recently?</td>
+          <td class="mono">access.audit</td>
+          <td>Need event sequence over time</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box purple">
+      <strong>The Inheritance Caveat</strong>
+      Privilege tables show <em>direct</em> grants only. A <code>SELECT ON CATALOG gold</code> flows down to every schema and table inside, but <code>table_privileges</code> will not list a row per table — the inheritance is implicit. To compute <em>effective</em> privileges, union the relevant tiers (catalog + schema + table) or use the <code>effective_*</code> views where available.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — Mindset</div>
+    <h2>The Three Audit Lenses</h2>
+    <div class="divider"></div>
+    <p>Audit data serves three distinct purposes. Each requires different queries and a different mindset. Recognizing which lens you are using clarifies what to query and what answer is sufficient.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Three Lenses · Three Use Cases</div>
+      <div class="lenses-grid">
+        <div class="lens-card lens-detective">
+          <div class="lens-icon">🔍</div>
+          <div class="lens-sub">Reactive</div>
+          <div class="lens-title">Detective</div>
+          <ul class="lens-list">
+            <li>Investigate incidents</li>
+            <li>Reconstruct sequences</li>
+            <li>Narrow filters · LIMIT</li>
+            <li>"What did X do?"</li>
+            <li>Triggered by alerts</li>
+          </ul>
+        </div>
+        <div class="lens-card lens-auditor">
+          <div class="lens-icon">📋</div>
+          <div class="lens-sub">Periodic</div>
+          <div class="lens-title">Auditor</div>
+          <ul class="lens-list">
+            <li>Prove compliance</li>
+            <li>Comprehensive evidence</li>
+            <li>Aggregate · exhaustive</li>
+            <li>"Show all PII access"</li>
+            <li>Scheduled jobs</li>
+          </ul>
+        </div>
+        <div class="lens-card lens-operator">
+          <div class="lens-icon">📈</div>
+          <div class="lens-sub">Continuous</div>
+          <div class="lens-title">Operator</div>
+          <ul class="lens-list">
+            <li>Improve posture</li>
+            <li>Find dormant credentials</li>
+            <li>Trend dashboards</li>
+            <li>"What can we revoke?"</li>
+            <li>Drives backlog</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>Detective Lens — Investigating Incidents</h3>
+    <p>Something happened. A table got dropped. A new admin appeared. The detective lens reconstructs the past: who did it, when, from where, by what auth mechanism, and what else they touched. Queries are narrow filters with <code>LIMIT</code>, ordered by <code>event_time DESC</code>.</p>
+
+    <h3>Auditor Lens — Proving Compliance</h3>
+    <p>A regulator asks for evidence. The query produces a comprehensive picture: every access to PII tables in the last quarter, every privileged action by service principals over the year, every <code>ALL PRIVILEGES</code> grant currently active. Queries are aggregate, exhaustive, and typically scheduled.</p>
+
+    <h3>Operator Lens — Continuous Improvement</h3>
+    <p>The most underused. Audit data is a goldmine for ongoing security improvement, not just response and compliance:</p>
+    <ul class="clean">
+      <li>Which PATs have not been used in 60 days? Revoke them.</li>
+      <li>Which service principals have not been used in 90 days? Deactivate them.</li>
+      <li>Which catalogs have grants that have never been exercised? Consider revoking.</li>
+      <li>Which jobs are running under human user identities? Migrate to service principals.</li>
+    </ul>
+
+    <div class="info-box green">
+      <strong>The Operator Lens Compounds</strong>
+      Detective queries are reactive. Auditor queries are periodic. Operator queries are how a security posture <em>improves</em> month over month. Each operator query you build pays dividends every time it runs.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Beyond Audit</div>
+    <h2>Query History & Lineage</h2>
+    <div class="divider"></div>
+    <p>The audit log is broad but shallow. Two complementary sources fill in the depth:</p>
+
+    <h3>system.query.history — The SQL Itself</h3>
+    <p>The audit log tells you "user X called <code>getTable</code> on <code>gold.finance.transactions</code>." Query history tells you the actual SQL — maybe it was:</p>
+    <div class="code-block">
+<span class="k">SELECT</span> customer_id, ssn <span class="k">FROM</span> gold.finance.transactions <span class="k">WHERE</span> region = <span class="s">'EU'</span>
+    </div>
+    <p>...which is a much more interesting fact than table-level access alone. Use query history to:</p>
+    <ul class="clean">
+      <li>Detect patterns in actual SQL — selecting sensitive columns, broad scans, suspect joins</li>
+      <li>Investigate specific queries reported by users or alerts</li>
+      <li>Quantify warehouse usage by team for chargeback or rightsizing</li>
+    </ul>
+
+    <h3>system.access.table_lineage / column_lineage — Data Flow</h3>
+    <p>Lineage tables track data flow: when a query reads from one set of tables and writes to another, the relationship is recorded. From an auditing perspective:</p>
+    <ul class="clean">
+      <li>Trace where sensitive data has propagated — was a masked column copied unmasked downstream?</li>
+      <li>Support impact analysis — when planning a revoke, which downstream views break?</li>
+      <li>Strengthen incident response — if a source is compromised, lineage reveals every derivative dataset</li>
+    </ul>
+
+    <div class="info-box blue">
+      <strong>Three Sources, One Picture</strong>
+      <code>access.audit</code> = breadth (every event). <code>query.history</code> = depth (the SQL). <code>access.*_lineage</code> = flow (where data moves). Mature investigations use all three together.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Practice</div>
+    <h2>The Maturity Ladder</h2>
+    <div class="divider"></div>
+    <p>Auditing capability evolves in stages. Most organizations move through these in order — typically taking weeks from Level 0 to Level 2, and quarters from Level 2 to Level 4.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Auditing Maturity — Five Levels</div>
+      <div class="ladder">
+        <div class="ladder-step lvl-0">
+          <div class="ladder-num">0</div>
+          <div class="ladder-content">
+            <div class="ladder-title">On-Demand Investigation</div>
+            <div class="ladder-desc">Audit log exists; nobody queries it until something goes wrong. No baseline of normal. Improvised queries.</div>
+          </div>
+        </div>
+        <div class="ladder-step lvl-1">
+          <div class="ladder-num">1</div>
+          <div class="ladder-content">
+            <div class="ladder-title">Saved Investigative Queries</div>
+            <div class="ladder-desc">Canonical queries are saved and shared. The team knows where to start. Minimum viable practice.</div>
+          </div>
+        </div>
+        <div class="ladder-step lvl-2">
+          <div class="ladder-num">2</div>
+          <div class="ladder-content">
+            <div class="ladder-title">Scheduled Reports</div>
+            <div class="ladder-desc">Key queries run daily/weekly. Privilege changes, new admins, dormant credentials surface without manual effort.</div>
+          </div>
+        </div>
+        <div class="ladder-step lvl-3">
+          <div class="ladder-num">3</div>
+          <div class="ladder-content">
+            <div class="ladder-title">Alerts & Dashboards</div>
+            <div class="ladder-desc">Critical signals trigger alerts. Dashboards visualize trends. Patterns become obvious.</div>
+          </div>
+        </div>
+        <div class="ladder-step lvl-4">
+          <div class="ladder-num">4</div>
+          <div class="ladder-content">
+            <div class="ladder-title">Closed-Loop Integration</div>
+            <div class="ladder-desc">Audit signals feed SIEMs (Splunk, Sentinel), ticketing (Jira), and automated remediation. Suspicious events trigger response playbooks.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>What to Monitor First</h3>
+    <p>If starting from nothing, prioritize signals with high signal-to-noise ratio and clear response paths:</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔐</span> Account Admin Role Changes</div>
+      <p style="margin:0; font-size:13px;">Adding or removing an account admin is rare and consequential. Every change reviewed.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🚨</span> ALL PRIVILEGES Grants</div>
+      <p style="margin:0; font-size:13px;">Largest blast-radius grants in Unity Catalog. Sometimes legitimate, always worth a second look.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📁</span> External Location Changes</div>
+      <p style="margin:0; font-size:13px;">External locations bind credentials to paths and are the boundary of data egress. Changes directly affect security posture.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔑</span> Service Principal Secret Generation</div>
+      <p style="margin:0; font-size:13px;">Every new OAuth secret is a new credential in circulation. Track who created it and where it landed.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎫</span> PAT Generation</div>
+      <p style="margin:0; font-size:13px;">PATs are deprecated for production but still common. Track every new PAT, especially long-lived ones.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">⚠</span> Failed Authentication Spikes</div>
+      <p style="margin:0; font-size:13px;">A sudden increase in failed logins from a single IP is a likely brute-force or credential-stuffing attempt.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💤</span> Dormant Credentials Suddenly Active</div>
+      <p style="margin:0; font-size:13px;">A PAT or OAuth secret unused for 60 days that suddenly fires from an unusual IP — strong signal of compromise.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Limits</div>
+    <h2>What System Tables Cannot Do</h2>
+    <div class="divider"></div>
+    <p>Healthy use of system tables requires knowing their boundaries. Several limits are easy to forget.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Limit</th>
+          <th>Implication</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Latency is non-zero (~minutes, up to 15)</td>
+          <td>Not a fit for sub-minute detection. For real-time, use streaming audit log delivery to cloud storage.</td>
+        </tr>
+        <tr>
+          <td>Audit log is broad but shallow</td>
+          <td><code>getTable</code> tells you a table was accessed, not the SQL. Combine with query history for depth.</td>
+        </tr>
+        <tr>
+          <td>Not every action is audited</td>
+          <td>Some platform-internal events filtered. Periodically verify your control's signal still fires.</td>
+        </tr>
+        <tr>
+          <td>Older workspaces have sparser coverage</td>
+          <td>Pre-identity-federation workspaces may have less complete trails for some legacy actions.</td>
+        </tr>
+        <tr>
+          <td>Read access is privileged</td>
+          <td>Audit data exposes what every user is querying. Grant <code>SELECT ON system.access.audit</code> deliberately.</td>
+        </tr>
+        <tr>
+          <td>System tables are not free to query</td>
+          <td>The data is generated by the platform; querying consumes warehouse compute. Always partition on <code>event_date</code>.</td>
+        </tr>
+        <tr>
+          <td>Grant takes effect before its audit row appears</td>
+          <td>Don't write tests that grant then immediately query <code>access.audit</code> — wait for ingestion.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box red">
+      <strong>Key Misconception</strong>
+      "If it's not in the audit log, it didn't happen." Not always — wait at least 15 minutes before concluding an action wasn't recorded.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Cross-Module Map</div>
+    <h2>How Auditing Validates Every Layer</h2>
+    <div class="divider"></div>
+    <p>Auditing is not standalone. It plugs into every prior layer of the security model and validates each in turn.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">What Auditing Verifies in Each Module</div>
+      <div class="coverage-grid">
+        <div class="cov-card">
+          <div class="cov-mod">Module 1 — Identity</div>
+          <div class="cov-title">Find Identity Hygiene Problems</div>
+          <div class="cov-desc">Orphaned service principals, dormant users, groups untouched in months. Every audit row references a principal.</div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-mod">Module 2 — Provisioning</div>
+          <div class="cov-title">Verify SCIM Is Keeping Up</div>
+          <div class="cov-desc">Compare IdP truth to Databricks audit trail. Manual user creation spikes = process gap.</div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-mod">Module 3 — Authentication</div>
+          <div class="cov-title">Track Auth Mechanisms in Use</div>
+          <div class="cov-desc">Login events show PAT usage to migrate, dormant credentials, unexpected geographies.</div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-mod">Module 4 — Workspace ACLs</div>
+          <div class="cov-title">Catch Quiet ACL Changes</div>
+          <div class="cov-desc"><code>setPermissions</code> events catch the admin who granted themselves CAN_MANAGE on a sensitive cluster.</div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-mod">Module 5 — Unity Catalog</div>
+          <div class="cov-title">Track Every GRANT and REVOKE</div>
+          <div class="cov-desc"><code>updatePermissions</code> + <code>information_schema</code> = full coverage of data access — events plus current state.</div>
+        </div>
+        <div class="cov-card">
+          <div class="cov-mod">Module 6 — External Storage</div>
+          <div class="cov-title">Watch the Egress Boundary</div>
+          <div class="cov-desc">External location and storage credential changes cross the boundary between Databricks and your cloud. Critical to monitor.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box green">
+      <strong>The Closed Loop</strong>
+      The other modules describe how things <em>should</em> work. Audit data shows whether they actually do. A security model with auditing is a closed loop: configure → verify → improve → repeat.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Summary</div>
+    <h2>Key Takeaways</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> System Tables = SQL-Queryable Truth</div>
+      <p style="margin:0; font-size:13px;">Delta tables in the <code>system</code> catalog. Account-scoped. Read-only. UC-governed. Enable per-schema. ~minutes latency. 365-day default retention.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔍</span> Audit Log = Events; Information Schema = State</div>
+      <p style="margin:0; font-size:13px;"><code>access.audit</code> answers "what changed and when." <code>information_schema.*_privileges</code> answers "what is true now." Both perspectives required.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Three Lenses Define Three Practices</div>
+      <p style="margin:0; font-size:13px;">Detective (reactive incident response). Auditor (periodic compliance evidence). Operator (continuous posture improvement). Each requires different queries.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> Maturity Climbs in Stages</div>
+      <p style="margin:0; font-size:13px;">Level 0 (on-demand) → Level 4 (closed-loop SIEM integration). Level 0→2 takes weeks. Level 2→4 takes quarters and is where real operational maturity lives.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🛡</span> Auditing Verifies Every Other Module</div>
+      <p style="margin:0; font-size:13px;">Identity hygiene, provisioning correctness, auth patterns, ACL changes, UC grants, storage governance — all testable through the same SQL queries. The closing loop.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 7</div>
+    <ul>
+      <li>What is the difference between <code>system.access.audit</code> and <code>system.information_schema.table_privileges</code>?</li>
+      <li>Why must you always pin <code>action_name</code> when querying the <code>request_params</code> field?</li>
+      <li>You need to investigate which actual SQL was run by a suspicious user yesterday. Which system table do you query?</li>
+      <li>What is the typical ingestion latency for events into <code>system.access.audit</code>?</li>
+      <li>Why is granting <code>SELECT ON system.access.audit</code> a privileged action that should not be broadly distributed?</li>
+      <li>Name three operator-lens queries that improve security posture over time.</li>
+      <li>If your compliance regime requires three-year audit retention, what do you need to build?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 8: Putting It All Together — Real-World Patterns & Security Hardening</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

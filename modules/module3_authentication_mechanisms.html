@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 3 — Authentication Mechanisms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-orange { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── DIAGRAM: Auth landscape ── */
+  .auth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .auth-card {
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid;
+  }
+  .auth-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .auth-card-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .auth-card-body {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  .auth-u2m { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.3); }
+  .auth-u2m .auth-card-title { color: #93c5fd; }
+  .auth-m2m { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.3); }
+  .auth-m2m .auth-card-title { color: #67e8f9; }
+  .auth-pat { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3); }
+  .auth-pat .auth-card-title { color: #fcd34d; }
+  .auth-cloud { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+  .auth-cloud .auth-card-title { color: #6ee7b7; }
+
+  /* ── DIAGRAM: OAuth flow ── */
+  .oauth-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .oauth-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .oauth-line-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+  }
+  .oauth-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .oauth-vline {
+    width: 1px;
+    flex-grow: 1;
+    min-height: 24px;
+    background: var(--border);
+    margin: 3px 0;
+  }
+  .oauth-content {
+    padding: 0 0 24px 0;
+    flex: 1;
+  }
+  .oauth-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .oauth-content p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+  }
+  .oauth-content code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: rgba(6,182,212,0.1);
+    color: #67e8f9;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* ── M2M flow boxes ── */
+  .m2m-flow {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    align-items: stretch;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .m2m-col {
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .m2m-client { background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.25); }
+  .m2m-server { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); }
+  .m2m-col-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .m2m-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .m2m-i-client { background: rgba(6,182,212,0.12); color: #67e8f9; }
+  .m2m-i-server { background: rgba(59,130,246,0.12); color: #93c5fd; }
+  .m2m-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .m2m-arrow {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid rgba(139,92,246,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--accent3);
+  }
+
+  /* ── Comparison table ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.partial-td { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #080d16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #7dd3fc;
+    margin: 16px 0;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .code-block .c { color: #475569; }
+  .code-block .k { color: #c4b5fd; }
+  .code-block .s { color: #86efac; }
+  .code-block .v { color: #fcd34d; }
+
+  /* ── Precedence ladder ── */
+  .ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .rung {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .rung-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    width: 28px;
+    flex-shrink: 0;
+  }
+  .rung-content {
+    flex: 1;
+  }
+  .rung-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+  .rung-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .rung.priority-high { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); }
+  .rung.priority-high .rung-num { color: var(--green); }
+  .rung.priority-low { opacity: 0.7; }
+
+  /* ── Decision tree ── */
+  .tree {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: #94a3b8;
+  }
+  .tree .q { color: #fcd34d; font-weight: 500; }
+  .tree .a-yes { color: #6ee7b7; }
+  .tree .a-no { color: #fca5a5; }
+  .tree .answer { color: #93c5fd; font-weight: 600; }
+
+  /* ── Token lifetime visual ── */
+  .lifetime-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .lt-card {
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    border: 1px solid;
+  }
+  .lt-icon { font-size: 22px; margin-bottom: 8px; }
+  .lt-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .lt-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .lt-sub {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .lt-access { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+  .lt-access .lt-title, .lt-access .lt-time { color: #6ee7b7; }
+  .lt-refresh { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.3); }
+  .lt-refresh .lt-title, .lt-refresh .lt-time { color: #93c5fd; }
+  .lt-pat { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+  .lt-pat .lt-title, .lt-pat .lt-time { color: #fca5a5; }
+
+  /* ── CHECKPOINT ── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* ── NAV BAR ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 3</div>
+  <h1>Authentication<br>OAuth · PATs · Unified Auth</h1>
+  <p>How identities prove who they are when calling Databricks APIs — and how to choose the right mechanism for humans, machines, and cloud-native workloads.</p>
+  <div>
+    <span class="pill pill-blue">🔑 OAuth U2M</span>
+    <span class="pill pill-cyan">🤖 OAuth M2M</span>
+    <span class="pill pill-orange">🎟 PATs</span>
+    <span class="pill pill-purple">⚙ Unified Auth</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why It Matters</div>
+        <div class="toc-item"><span>02</span>Auth Landscape</div>
+        <div class="toc-item"><span>03</span>OAuth U2M</div>
+        <div class="toc-item"><span>04</span>OAuth M2M</div>
+        <div class="toc-item"><span>05</span>PATs</div>
+        <div class="toc-item"><span>06</span>Token Lifetimes</div>
+        <div class="toc-item"><span>07</span>Unified Auth</div>
+        <div class="toc-item"><span>08</span>Comparison</div>
+        <div class="toc-item"><span>09</span>Decision Guide</div>
+        <div class="toc-item"><span>10</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Why It Matters</div>
+    <h2>Authentication Is a Distinct Concern</h2>
+    <div class="divider"></div>
+    <p>Module 1 told you <em>who</em> the principals are. Module 2 told you <em>how they get into Databricks</em>. This module answers: <strong>once an identity exists, how does it prove who it is on every API call?</strong></p>
+    <p>Every CLI command, every SDK call, every job run, every dashboard refresh has to authenticate. The credential it presents — a token, a secret, a federated cloud claim — determines security, audit clarity, and operational resilience.</p>
+
+    <div class="info-box blue">
+      <strong>Key Mental Model</strong>
+      Authentication is the bridge between <strong>identity</strong> (who exists) and <strong>authorization</strong> (what they can do). Get authentication wrong, and even a perfectly designed permission model fails.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Auth Landscape</div>
+    <h2>The Five Authentication Mechanisms</h2>
+    <div class="divider"></div>
+    <p>Databricks supports five categories of authentication. Each fits a different scenario. Choosing well prevents most credential-related problems before they happen.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Authentication Mechanisms — At a Glance</div>
+      <div class="auth-grid">
+        <div class="auth-card auth-u2m">
+          <div class="auth-card-title">🔑 OAuth U2M</div>
+          <div class="auth-card-sub">User → Machine</div>
+          <div class="auth-card-body">Human at keyboard. Browser opens, user logs in via SSO, tool gets short-lived token. Best for CLI, SDKs, IDE plugins.</div>
+        </div>
+        <div class="auth-card auth-m2m">
+          <div class="auth-card-title">🤖 OAuth M2M</div>
+          <div class="auth-card-sub">Machine → Machine</div>
+          <div class="auth-card-body">No human. Service principal authenticates with client ID + secret. Best for CI/CD, jobs, automation.</div>
+        </div>
+        <div class="auth-card auth-pat">
+          <div class="auth-card-title">🎟 PATs</div>
+          <div class="auth-card-sub">Legacy</div>
+          <div class="auth-card-body">Long-lived bearer tokens prefixed <code style="color:#fcd34d; font-family:'DM Mono',monospace; font-size:11px;">dapi…</code>. Simple but discouraged for production. Migrate to OAuth.</div>
+        </div>
+        <div class="auth-card auth-cloud">
+          <div class="auth-card-title">☁ Cloud-Native</div>
+          <div class="auth-card-sub">Federated</div>
+          <div class="auth-card-body">No secret. Azure Managed Identity, AWS instance profile, GCP service account. Most secure for cloud-hosted workloads.</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">+ Browser SSO (covered in Module 2) — the foundation U2M builds on</p>
+    </div>
+
+    <div class="info-box green">
+      <strong>Hierarchy of Preference</strong>
+      Cloud-Native &gt; OAuth M2M &gt; OAuth U2M &gt; PAT. Always pick the most secure option that fits your scenario.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — OAuth U2M</div>
+    <h2>User-to-Machine OAuth</h2>
+    <div class="divider"></div>
+    <p>OAuth U2M is the recommended way for a <strong>human running a tool</strong> — CLI, SDK script, IDE plugin — to authenticate. It uses the OAuth 2.0 <em>authorization code flow</em>: a browser opens, the user logs in (often via SSO), and the tool receives a short-lived access token.</p>
+
+    <ul class="clean">
+      <li>Identity authenticated: the <strong>user</strong> (audit logs attribute actions to them)</li>
+      <li>Access token lifetime: typically <strong>1 hour</strong>, auto-refreshed</li>
+      <li>Refresh token lifetime: longer (often ~90 days) but not infinite</li>
+      <li>MFA + conditional access from your IdP fully apply</li>
+      <li>No long-lived password stored on the developer's machine</li>
+    </ul>
+
+    <h3>How U2M Works Step-by-Step</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">OAuth U2M — Authorization Code Flow</div>
+      <div class="oauth-flow">
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7;">1</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>User runs <code>databricks auth login</code></h4>
+            <p>The CLI starts a tiny local web server on a port like <code>:8050</code></p>
+          </div>
+        </div>
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">2</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Browser opens to Databricks authorize URL</h4>
+            <p>Includes a redirect back to the local CLI server</p>
+          </div>
+        </div>
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#c4b5fd;">3</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>User authenticates (SSO + MFA)</h4>
+            <p>Often redirects to the IdP — Okta, Entra ID, Google. MFA happens here.</p>
+          </div>
+        </div>
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;">4</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Browser redirects with auth code</h4>
+            <p>Short-lived authorization code is sent back to the CLI's local server</p>
+          </div>
+        </div>
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.3); color:#67e8f9;">5</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>CLI exchanges code for tokens</h4>
+            <p>Back-channel HTTPS call returns an <code>access_token</code> + <code>refresh_token</code></p>
+          </div>
+        </div>
+
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7;">6</div>
+          </div>
+          <div class="oauth-content">
+            <h4>Tokens cached locally</h4>
+            <p>Stored in <code>~/.databrickscfg</code> or OS keyring. Auto-refreshed when access token expires.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <h3>When to Use U2M</h3>
+    <ul class="clean">
+      <li>Developer running CLI commands locally</li>
+      <li>VS Code or other IDE Databricks extensions</li>
+      <li>Notebooks running outside Databricks (e.g., local Jupyter hitting the API)</li>
+      <li>Any "human at the keyboard" scenario</li>
+    </ul>
+
+    <div class="info-box green">
+      <strong>U2M Quick Start</strong>
+      <span style="font-family: 'DM Mono', monospace; font-size: 12px; color: #94a3b8; display:block; margin-top: 8px;">$ databricks auth login --host https://&lt;workspace&gt;.azuredatabricks.net</span>
+      A browser opens, you log in, and the CLI is configured. No PAT required.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — OAuth M2M</div>
+    <h2>Machine-to-Machine OAuth</h2>
+    <div class="divider"></div>
+    <p>OAuth M2M is the recommended way for <strong>automated systems</strong> — pipelines, jobs, services — to authenticate. There's no human, no browser, no MFA. A service principal authenticates using a client ID + secret. This is the OAuth <em>client credentials grant</em>.</p>
+
+    <ul class="clean">
+      <li>Identity authenticated: the <strong>service principal</strong></li>
+      <li>Token lifetime: <strong>1 hour</strong> (no refresh token — client re-mints as needed)</li>
+      <li>Long-lived secret: the <strong>client secret</strong>, stored in your secret manager</li>
+      <li>Multiple secrets can coexist for zero-downtime rotation</li>
+    </ul>
+
+    <h3>How M2M Works</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">OAuth M2M — Client Credentials Flow</div>
+      <div class="m2m-flow">
+        <div class="m2m-col m2m-client">
+          <div class="m2m-col-title" style="color: #67e8f9;">🤖 Automation Client</div>
+          <div class="m2m-item m2m-i-client">📌 client_id</div>
+          <div class="m2m-item m2m-i-client">🔐 client_secret</div>
+          <div class="m2m-item m2m-i-client">🌐 host URL</div>
+          <div class="m2m-item" style="background: rgba(16,185,129,0.12); color: #6ee7b7; font-size:11px; margin-top:4px;">✓ stored in vault</div>
+        </div>
+
+        <div class="m2m-mid">
+          <div class="m2m-arrow">⇄</div>
+          <div style="font-family: 'DM Mono', monospace; font-size: 9px; color: var(--accent3); text-transform: uppercase; letter-spacing: 1px; writing-mode: vertical-rl; transform: rotate(180deg);">TOKEN EXCHANGE</div>
+        </div>
+
+        <div class="m2m-col m2m-server">
+          <div class="m2m-col-title" style="color: #93c5fd;">🏛 Databricks OAuth Server</div>
+          <div class="m2m-item m2m-i-server">✓ verify credentials</div>
+          <div class="m2m-item m2m-i-server">🎟 issue access_token</div>
+          <div class="m2m-item m2m-i-server">⏱ expires_in: 3600</div>
+          <div class="m2m-item" style="background: rgba(245,158,11,0.12); color: #fcd34d; font-size:11px; margin-top:4px;">⊘ no refresh_token</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 20px; font-family: 'DM Mono', monospace;">When token expires → repeat the exchange (no human in the loop)</p>
+    </div>
+
+    <h3>Setup Sequence</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">M2M — From Zero to Working Pipeline</div>
+      <div class="oauth-flow">
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); color:#c4b5fd;">1</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Create the service principal</h4>
+            <p>Account console → User management → Service principals → Add</p>
+          </div>
+        </div>
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); color:#93c5fd;">2</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Generate an OAuth secret</h4>
+            <p>Service principal page → Secrets → Generate. Copy <strong>immediately</strong> — shown only once.</p>
+          </div>
+        </div>
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#fcd34d;">3</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Store secret in a secret manager</h4>
+            <p>Azure Key Vault, AWS Secrets Manager, GitHub Actions secrets — never in code</p>
+          </div>
+        </div>
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(6,182,212,0.15); border:1px solid rgba(6,182,212,0.3); color:#67e8f9;">4</div>
+            <div class="oauth-vline"></div>
+          </div>
+          <div class="oauth-content">
+            <h4>Assign SP to workspace + grant permissions</h4>
+            <p>Workspace assignment + entitlements + Unity Catalog grants as needed</p>
+          </div>
+        </div>
+        <div class="oauth-step">
+          <div class="oauth-line-col">
+            <div class="oauth-num" style="background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7;">5</div>
+          </div>
+          <div class="oauth-content">
+            <h4>Configure client + run</h4>
+            <p>Client uses host + client_id + client_secret → mints tokens automatically</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box blue">
+      <strong>No Refresh Tokens in M2M</strong>
+      Unlike U2M, the client credentials flow never issues a refresh token. The client always has the credentials needed to mint new access tokens, so a refresh token would be redundant.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — PATs</div>
+    <h2>Personal Access Tokens</h2>
+    <div class="divider"></div>
+    <p>Personal Access Tokens are long-lived bearer tokens prefixed with <code style="font-family:'DM Mono',monospace; color:#fcd34d; background:rgba(245,158,11,0.1); padding:2px 6px; border-radius:3px; font-size:12px;">dapi…</code>. They're the simplest auth method: paste the string, send it as <code style="font-family:'DM Mono',monospace; color:#67e8f9; font-size:12px;">Authorization: Bearer dapi…</code>, done.</p>
+    <p>PATs predate OAuth in Databricks. They still work, but they have problems serious enough that Databricks now recommends migrating away.</p>
+
+    <h3>Why PATs Are Discouraged</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Four PAT Problems</div>
+      <div class="auth-grid">
+        <div class="auth-card auth-pat">
+          <div class="auth-card-title">⏰ Long Lifetimes</div>
+          <div class="auth-card-body">Can be configured with no expiration. A leaked PAT may be valid for years vs OAuth's 1-hour access token.</div>
+        </div>
+        <div class="auth-card auth-pat">
+          <div class="auth-card-title">🔓 No Scope</div>
+          <div class="auth-card-body">Inherits ALL permissions of the principal. Can't restrict to "read-only on one catalog." Admin user → admin PAT.</div>
+        </div>
+        <div class="auth-card auth-pat">
+          <div class="auth-card-title">📋 Hard to Rotate</div>
+          <div class="auth-card-body">If leaked, you must find every deployed copy. With M2M, the secret lives in your vault and rotates centrally.</div>
+        </div>
+        <div class="auth-card auth-pat">
+          <div class="auth-card-title">🚨 Easy to Leak</div>
+          <div class="auth-card-body">Just strings — get pasted into Slack, committed to Git, embedded in notebooks. Scanners regularly find them.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>When PATs Are Still Acceptable</h3>
+    <ul class="clean">
+      <li>Local dev scripts on a trusted machine, with short expiration</li>
+      <li>Tools that genuinely don't support OAuth (rare and shrinking)</li>
+      <li>Bootstrapping before OAuth is configured</li>
+      <li>Specific Databricks features that still require PATs</li>
+    </ul>
+
+    <div class="info-box red">
+      <strong>⚠ Anti-Pattern Watch</strong>
+      Workspace admins can disable PAT generation entirely — and many new deployments do this by default. If you're building a system today that depends on PATs, you're building against the grain.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Token Lifetimes</div>
+    <h2>Lifetimes Compared</h2>
+    <div class="divider"></div>
+    <p>The single biggest security difference between auth mechanisms is <strong>how long the credentials live</strong>. Short-lived = small blast radius if leaked. Long-lived = big problem if leaked.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Token Lifetime Comparison</div>
+      <div class="lifetime-grid">
+        <div class="lt-card lt-access">
+          <div class="lt-icon">⚡</div>
+          <div class="lt-title">Access Token</div>
+          <div class="lt-time">~ 1 hour</div>
+          <div class="lt-sub">U2M and M2M. Always short-lived. Cannot be extended — only re-issued.</div>
+        </div>
+        <div class="lt-card lt-refresh">
+          <div class="lt-icon">🔁</div>
+          <div class="lt-title">Refresh Token</div>
+          <div class="lt-time">~ 90 days</div>
+          <div class="lt-sub">U2M only. Expires on inactivity. Used to silently mint new access tokens.</div>
+        </div>
+        <div class="lt-card lt-pat">
+          <div class="lt-icon">⏳</div>
+          <div class="lt-title">PAT</div>
+          <div class="lt-time">∞ possible</div>
+          <div class="lt-sub">Can be configured with no expiration. A leak is potentially permanent until manually revoked.</div>
+        </div>
+      </div>
+    </div>
+
+    <p>OAuth secrets (M2M client secrets) are also long-lived by default — Databricks doesn't enforce expiration. But operationally, you should rotate them on a schedule (90 days is a common cadence).</p>
+
+    <div class="info-box orange">
+      <strong>Why This Matters Practically</strong>
+      A 1-hour access token leaked to a public Slack channel is almost a non-event by the time anyone notices. A PAT leaked the same way is a serious incident requiring rotation everywhere it was deployed.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Unified Auth</div>
+    <h2>Unified Client Authentication</h2>
+    <div class="divider"></div>
+    <p>If every Databricks tool needed its own auth configuration, working across the CLI, Python SDK, JDBC driver, Terraform, and IDE plugins would be painful. <strong>Unified Client Authentication</strong> is the framework that fixes this — one config, every tool.</p>
+
+    <h3>Credential Source Precedence</h3>
+    <p>When a tool starts up, it walks through credential sources in order. The first one that produces valid credentials wins.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Unified Auth — Precedence Order</div>
+      <div class="ladder">
+        <div class="rung priority-high">
+          <div class="rung-num">1</div>
+          <div class="rung-content">
+            <div class="rung-title">Explicit code parameters</div>
+            <div class="rung-sub">WorkspaceClient(host=..., token=...) — wins over everything</div>
+          </div>
+        </div>
+        <div class="rung">
+          <div class="rung-num">2</div>
+          <div class="rung-content">
+            <div class="rung-title">Environment variables</div>
+            <div class="rung-sub">DATABRICKS_HOST · DATABRICKS_TOKEN · DATABRICKS_CLIENT_ID</div>
+          </div>
+        </div>
+        <div class="rung">
+          <div class="rung-num">3</div>
+          <div class="rung-content">
+            <div class="rung-title">DATABRICKS_CONFIG_PROFILE env var</div>
+            <div class="rung-sub">Points at a named profile in ~/.databrickscfg</div>
+          </div>
+        </div>
+        <div class="rung">
+          <div class="rung-num">4</div>
+          <div class="rung-content">
+            <div class="rung-title">--profile CLI flag</div>
+            <div class="rung-sub">For databricks CLI commands</div>
+          </div>
+        </div>
+        <div class="rung">
+          <div class="rung-num">5</div>
+          <div class="rung-content">
+            <div class="rung-title">[DEFAULT] profile in ~/.databrickscfg</div>
+            <div class="rung-sub">The fallback profile</div>
+          </div>
+        </div>
+        <div class="rung priority-low">
+          <div class="rung-num">6</div>
+          <div class="rung-content">
+            <div class="rung-title">Cloud-native auth</div>
+            <div class="rung-sub">Azure Managed Identity · AWS instance profile · GCP service account</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>The <code style="font-family:'DM Mono',monospace; font-size:14px; color:#67e8f9;">~/.databrickscfg</code> File</h3>
+    <p>An INI-style file with named profiles. Each profile is a self-contained set of credentials.</p>
+
+    <div class="code-block">
+<span class="c"># ~/.databrickscfg — multiple profiles for different scenarios</span>
+
+<span class="k">[DEFAULT]</span>
+<span class="v">host</span> = https://adb-1111111111111111.1.azuredatabricks.net
+<span class="v">auth_type</span> = databricks-cli   <span class="c"># U2M cached tokens</span>
+
+<span class="k">[etl-pipeline]</span>
+<span class="v">host</span> = https://adb-1111111111111111.1.azuredatabricks.net
+<span class="v">client_id</span>     = abc123def-4567-...
+<span class="v">client_secret</span> = dose-...   <span class="c"># M2M</span>
+
+<span class="k">[legacy-pat]</span>
+<span class="v">host</span> = https://adb-2222222222222222.2.azuredatabricks.net
+<span class="v">token</span> = dapi1234567890abcdef   <span class="c"># PAT (legacy)</span>
+    </div>
+
+    <p>Tools select a profile via the <code style="font-family:'DM Mono',monospace; font-size:13px; color:#67e8f9;">--profile</code> flag (CLI), the <code style="font-family:'DM Mono',monospace; font-size:13px; color:#67e8f9;">profile=</code> kwarg (SDK), or the <code style="font-family:'DM Mono',monospace; font-size:13px; color:#67e8f9;">DATABRICKS_CONFIG_PROFILE</code> env var.</p>
+
+    <h3>Auth Type Inference</h3>
+    <p>Unified auth usually figures out which mechanism to use from which fields are populated:</p>
+    <ul class="clean">
+      <li><strong>token</strong> present → PAT</li>
+      <li><strong>client_id + client_secret</strong> present → OAuth M2M</li>
+      <li>Neither present → OAuth U2M (using cached CLI tokens)</li>
+      <li>Running inside Azure with no creds → Managed Identity (auto-detected)</li>
+    </ul>
+
+    <div class="info-box orange">
+      <strong>⚠ Mixing Credentials Is Risky</strong>
+      If you set both a <code>token</code> and OAuth credentials, the SDK has documented rules for which wins — typically the PAT. Don't rely on the SDK guessing your intent. Set exactly the credentials you mean to use.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Comparison</div>
+    <h2>Mechanism Comparison Table</h2>
+    <div class="divider"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>OAuth U2M</th>
+          <th>OAuth M2M</th>
+          <th>PAT</th>
+          <th>Cloud-Native</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Identity type</td>
+          <td>User</td>
+          <td>Service Principal</td>
+          <td>Either</td>
+          <td>Either</td>
+        </tr>
+        <tr>
+          <td>Human in loop</td>
+          <td class="yes-td">✓ Yes</td>
+          <td class="no-td">✗ No</td>
+          <td class="no-td">✗ No</td>
+          <td class="no-td">✗ No</td>
+        </tr>
+        <tr>
+          <td>Token lifetime</td>
+          <td>1 hour</td>
+          <td>1 hour</td>
+          <td>Up to ∞</td>
+          <td>1 hour</td>
+        </tr>
+        <tr>
+          <td>Long-lived secret</td>
+          <td>Refresh token</td>
+          <td>Client secret</td>
+          <td>The PAT itself</td>
+          <td class="yes-td">✓ None</td>
+        </tr>
+        <tr>
+          <td>MFA enforced</td>
+          <td class="yes-td">✓ Yes</td>
+          <td class="no-td">✗ No</td>
+          <td class="no-td">✗ No</td>
+          <td class="no-td">✗ No</td>
+        </tr>
+        <tr>
+          <td>Audit attribution</td>
+          <td>User</td>
+          <td>SP</td>
+          <td>Either</td>
+          <td>Cloud identity</td>
+        </tr>
+        <tr>
+          <td>Risk if leaked</td>
+          <td class="yes-td">Low</td>
+          <td class="partial-td">Medium</td>
+          <td class="no-td">High</td>
+          <td class="yes-td">Low</td>
+        </tr>
+        <tr>
+          <td>Best for</td>
+          <td>Interactive dev</td>
+          <td>CI/CD, jobs</td>
+          <td>Legacy</td>
+          <td>Cloud automation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Decision Guide</div>
+    <h2>Which Mechanism Should I Use?</h2>
+    <div class="divider"></div>
+    <p>Walk this decision tree top-down. The first match is your answer.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Authentication Selection Tree</div>
+      <div class="tree">
+<span class="q">▸ Is there a human at the keyboard?</span>
+&nbsp;&nbsp;&nbsp;<span class="a-yes">└─ YES</span> → <span class="answer">OAuth U2M</span>
+&nbsp;&nbsp;&nbsp;<span class="a-no">└─ NO</span> → continue ↓
+
+<span class="q">▸ Running inside cloud with managed identity / instance profile?</span>
+&nbsp;&nbsp;&nbsp;<span class="a-yes">└─ YES</span> → <span class="answer">Cloud-Native auth</span> <span style="color:var(--muted); font-size:11px;">(no secrets)</span>
+&nbsp;&nbsp;&nbsp;<span class="a-no">└─ NO</span> → continue ↓
+
+<span class="q">▸ Automated workload (CI/CD, scheduled job, service)?</span>
+&nbsp;&nbsp;&nbsp;<span class="a-yes">└─ YES</span> → <span class="answer">OAuth M2M with a service principal</span>
+&nbsp;&nbsp;&nbsp;<span class="a-no">└─ NO</span> → continue ↓
+
+<span class="q">▸ Bootstrapping or working with a tool that needs a PAT?</span>
+&nbsp;&nbsp;&nbsp;<span class="a-yes">└─ YES</span> → <span class="answer">PAT with short expiry + migration plan</span>
+&nbsp;&nbsp;&nbsp;<span class="a-no">└─ NO</span> → reconsider — you probably want M2M
+      </div>
+    </div>
+
+    <div class="info-box green">
+      <strong>Inside a Databricks Notebook?</strong>
+      Don't configure anything. The SDK auto-detects the executing identity (the notebook user, or the job's "Run As" identity for scheduled runs) and authenticates automatically.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Summary</div>
+    <h2>Key Takeaways</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔑</span> OAuth Is the Default</div>
+      <p style="margin:0; font-size:13px;">U2M for humans, M2M for machines. Short-lived tokens, central revocation, MFA support. Pick OAuth unless you have a specific reason not to.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">☁</span> Cloud-Native Beats Everything When Possible</div>
+      <p style="margin:0; font-size:13px;">Managed identities, instance profiles, GCP service accounts — no secrets to leak, no rotation to manage. The most secure option for cloud-hosted workloads.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🎟</span> PATs Are Legacy</div>
+      <p style="margin:0; font-size:13px;">Long-lived, unscoped, easy to leak. Workspace admins can disable them entirely. Migrate where possible; use sparingly with short expiry where you can't.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙</span> Unified Auth Makes It Ergonomic</div>
+      <p style="margin:0; font-size:13px;">One ~/.databrickscfg file with named profiles — every Databricks tool reads it. Use the precedence order deliberately, don't mix credentials accidentally.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔁</span> Rotate Long-Lived Credentials</div>
+      <p style="margin:0; font-size:13px;">M2M client secrets and PATs should be rotated on a schedule (90 days is a common cadence). Multiple secrets can coexist on a service principal for zero-downtime rotation.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 3</div>
+    <ul>
+      <li>What's the security risk of using PATs in production pipelines?</li>
+      <li>If both DATABRICKS_TOKEN and DATABRICKS_CLIENT_ID + CLIENT_SECRET are set, which auth method wins?</li>
+      <li>How does OAuth M2M token refresh work without human interaction?</li>
+      <li>Why does U2M issue a refresh token but M2M does not?</li>
+      <li>You have a CI/CD pipeline running on an Azure VM that needs to call Databricks APIs. Which auth mechanism is most secure?</li>
+      <li>What is the typical lifetime of an OAuth access token in Databricks?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 4: Workspace Authorization — Admin Roles, Entitlements & ACLs</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>
