@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="An eight-module course on Databricks identity, authentication, authorization, and governance.">
   <meta name="theme-color" content="#F4F1EA">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <title>Identity & Access on Databricks — A Course</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -304,6 +305,129 @@
     .row a:hover::after,
     .row a:focus-visible::after { height: 56%; }
 
+    /* ── Labs section ────────────────────────────────── */
+    .labs-section {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--rule-faint);
+    }
+    .labs-h {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 0.5rem;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .labs-h::after {
+      content: ""; flex: 1; height: 1px; background: var(--rule-faint);
+    }
+    .labs-lede {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 14, "wght" 400;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin: 0.5rem 0 1.25rem;
+      max-width: 60ch;
+    }
+    .labs {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      counter-reset: lab;
+      display: grid;
+      gap: 0;
+    }
+    .lab-row {
+      counter-increment: lab;
+      border-bottom: 1px solid var(--rule-faint);
+    }
+    .lab-row a {
+      display: flex;
+      align-items: baseline;
+      padding: 1rem 0;
+      color: var(--ink);
+      text-decoration: none;
+      position: relative;
+      transition: padding 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .lab-row a::before {
+      content: "L" counter(lab, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--lava);
+      letter-spacing: 0.08em;
+      margin-right: 1.1rem;
+      align-self: center;
+      font-weight: 500;
+      transition: transform 0.25s;
+      transform-origin: left center;
+    }
+    .lab-row .lab-title {
+      font-family: var(--font-display);
+      font-variation-settings: "opsz" 24, "SOFT" 25, "wght" 460;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .lab-row .leader {
+      flex: 1;
+      align-self: flex-end;
+      border-bottom: 1px dotted var(--rule);
+      margin: 0 0.85rem 0.45em;
+      min-width: 1.5rem;
+      opacity: 0.5;
+      transition: opacity 0.3s, border-color 0.25s;
+    }
+    .lab-row .lab-meta {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      align-self: center;
+      white-space: nowrap;
+      transition: color 0.25s;
+    }
+    .lab-row a:hover,
+    .lab-row a:focus-visible {
+      padding-left: 0.7rem;
+      outline: none;
+    }
+    .lab-row a:hover::before,
+    .lab-row a:focus-visible::before {
+      transform: scale(1.15);
+    }
+    .lab-row a:hover .leader,
+    .lab-row a:focus-visible .leader {
+      opacity: 1;
+      border-color: var(--lava);
+    }
+    .lab-row a:hover .lab-meta,
+    .lab-row a:focus-visible .lab-meta {
+      color: var(--lava);
+    }
+    .lab-row a:hover .lab-title,
+    .lab-row a:focus-visible .lab-title {
+      font-variation-settings: "opsz" 24, "SOFT" 60, "wght" 500;
+    }
+    .lab-row a::after {
+      content: "";
+      position: absolute;
+      left: -0.5rem;
+      top: 50%;
+      width: 2px;
+      height: 0;
+      background: var(--lava);
+      transform: translateY(-50%);
+      transition: height 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .lab-row a:hover::after,
+    .lab-row a:focus-visible::after { height: 56%; }
+
     /* ── Footer ──────────────────────────────────────── */
     footer {
       border-top: 1px solid var(--rule-faint);
@@ -418,6 +542,20 @@
             </a>
           </li>
         </ol>
+
+        <div class="labs-section" aria-labelledby="labs-h">
+          <h2 id="labs-h" class="labs-h">Hands-on Labs</h2>
+          <p class="labs-lede">Guided, end-to-end labs that pair with each module. Build a real identity landscape — Azure subscription to fully configured Databricks account.</p>
+          <ol class="labs">
+            <li class="lab-row">
+              <a href="labs/module1.html">
+                <span class="lab-title">The Identity Model — From Zero to a Fully Configured Identity Landscape</span>
+                <span class="leader" aria-hidden="true"></span>
+                <span class="lab-meta">Module 1 · 3–4 hr</span>
+              </a>
+            </li>
+          </ol>
+        </div>
       </section>
     </main>
 

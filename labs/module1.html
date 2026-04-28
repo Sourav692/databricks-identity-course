@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 — Hands-On Lab — The Identity Model</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-green { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .pill-orange { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 20px 0 8px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  ol.steps { list-style: none; counter-reset: step; margin: 14px 0; padding-left: 0; }
+  ol.steps > li {
+    counter-increment: step;
+    color: #94a3b8;
+    padding: 8px 0 8px 36px;
+    position: relative;
+    font-size: 14px;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 8px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #93c5fd;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box.purple { background: rgba(139,92,246,0.06); border-color: var(--accent3); color: #c4b5fd; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.partial-td { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  pre {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #cbd5e1;
+    margin: 16px 0;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; color: inherit; }
+  code { font-family: 'DM Mono', monospace; font-size: 0.88em; background: var(--bg3); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; color: #cbd5e1; }
+
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '✓'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 20px 0 8px;
+  }
+  .meta-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .meta-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  .lab-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .lab-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    background: rgba(6,182,212,0.08);
+    border: 1px solid rgba(6,182,212,0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .lab-block h3 { margin-top: 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 1 · Hands-On Lab</div>
+  <h1>The Identity Model<br>From Zero to a Fully Configured Identity Landscape</h1>
+  <p>A guided 3–4 hour walkthrough that takes you from a brand-new Azure subscription to a fully configured Databricks account — users, service principals, groups, identity federation, and Unity Catalog grants, all experienced firsthand.</p>
+  <div>
+    <span class="pill pill-cyan">⏱ 3–4 hours</span>
+    <span class="pill pill-green">💸 Minimal cost</span>
+    <span class="pill pill-blue">☁ Azure</span>
+    <span class="pill pill-orange">🛠 Hands-on</span>
+    <span class="pill pill-purple">🧪 7 phases</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div style="padding-top: 40px;">
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">Starting point</div>
+        <div class="meta-value">Brand-new Azure subscription</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">End state</div>
+        <div class="meta-value">Configured Databricks account</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Time</div>
+        <div class="meta-value">3–4 hours</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Cost</div>
+        <div class="meta-value">Minimal — DBUs only on compute</div>
+      </div>
+    </div>
+
+    <div class="toc">
+      <div class="toc-title">Phases</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Account Level</div>
+        <div class="toc-item"><span>02</span>Users</div>
+        <div class="toc-item"><span>03</span>Service Principals</div>
+        <div class="toc-item"><span>04</span>Groups</div>
+        <div class="toc-item"><span>05</span>Admin Hierarchy</div>
+        <div class="toc-item"><span>06</span>Identity Federation</div>
+        <div class="toc-item"><span>07</span>Document Landscape</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ PREREQUISITES ═══ -->
+  <div class="section">
+    <div class="section-label">00 — Prerequisites</div>
+    <h2>Before You Begin</h2>
+    <div class="divider"></div>
+    <p>Ensure you have the following before starting:</p>
+    <ul class="clean">
+      <li>An Azure account with a <strong>Pay-As-You-Go</strong> subscription (not a Free Trial — Databricks doesn't support Free Trial subscriptions)</li>
+      <li><strong>Azure Contributor or Owner</strong> role on the subscription</li>
+      <li>Access to a user with the <strong>Entra ID Global Administrator</strong> role (needed only once, for establishing the first Databricks account admin)</li>
+      <li>A terminal with Python 3.8+ installed (for CLI exercises later)</li>
+    </ul>
+
+    <h3>What You're Building</h3>
+    <p>By the end of this lab you will have a fully configured identity landscape:</p>
+    <pre><code>Entra ID (your tenant)
+     │
+     ├── admin@&lt;tenant&gt;.onmicrosoft.com ───────► Databricks Account
+     │   (native org user, account admin)          │
+     │                                              │
+     ├── testuser@&lt;tenant&gt;.onmicrosoft.com          │
+     │   (second user for testing)                  │
+     │                                              │
+     └── sp-etl-pipeline                            │
+         (Databricks-managed SP)                    │
+                                                    │
+                                         ┌──────────┴──────────┐
+                                         ▼                      ▼
+                                     WS-Dev                WS-Staging
+                                     (identity-federated)  (identity-federated)
+
+Groups (account-level):
+  data-platform
+  ├── data-engineers (you + sp-etl)
+  └── data-analysts (testuser)
+
+Unity Catalog grants on auth_lab catalog proven working
+Workspace-local group failure demonstrated</code></pre>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 1 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 01 — Top Tier</div>
+    <h2>Establish the Account Level</h2>
+    <div class="divider"></div>
+    <p>This phase teaches you how the Databricks account — the top tier of the identity architecture — comes into existence and how the first admin is bootstrapped.</p>
+
+    <!-- Lab 1.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 1.1</span>
+      <h3>Create Your First Azure Databricks Workspace</h3>
+      <p>The workspace creation in the Azure portal triggers the Databricks account creation behind the scenes. No workspace, no account.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Sign in to the <strong>Azure portal</strong> at <code>portal.azure.com</code></li>
+        <li>Click <strong>Create a resource</strong> → search for <strong>Azure Databricks</strong></li>
+        <li>Click <strong>Create</strong> and fill in:
+          <ul class="clean" style="margin-top: 8px;">
+            <li><strong>Subscription:</strong> Your Pay-As-You-Go subscription</li>
+            <li><strong>Resource group:</strong> Click <strong>Create new</strong> → name it <code>rg-databricks-auth-lab</code></li>
+            <li><strong>Workspace name:</strong> <code>dbw-auth-lab-dev</code> (this will be your "dev" workspace)</li>
+            <li><strong>Region:</strong> Choose the region closest to you</li>
+            <li><strong>Pricing tier:</strong> Select <strong>Premium</strong> (required for role-based access control and audit logs)</li>
+          </ul>
+        </li>
+        <li>Click <strong>Review + Create</strong> → <strong>Create</strong></li>
+        <li>Wait 2–3 minutes for deployment to complete</li>
+      </ol>
+
+      <div class="info-box blue">
+        <strong>What just happened conceptually</strong>
+        Azure created a Databricks workspace resource in your subscription. Behind the scenes, Databricks created (or linked to) an <strong>account</strong> — the top-tier identity container. Your Azure user was automatically made a <strong>workspace admin</strong>. Unity Catalog was automatically enabled (for accounts created after Nov 2023), which also enabled <strong>identity federation</strong>.
+      </div>
+
+      <h4>Record these values — you'll need them throughout the lab</h4>
+      <pre><code>Workspace URL:  https://adb-&lt;numbers&gt;.&lt;number&gt;.azuredatabricks.net
+Resource group: rg-databricks-auth-lab
+Region:         _______________</code></pre>
+    </div>
+
+    <!-- Lab 1.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 1.2</span>
+      <h3>Create a Proper Organizational User in Entra ID</h3>
+
+      <div class="info-box red">
+        <strong>⚠ Critical Step — Do This Before Accessing the Databricks Account Console</strong>
+        If you created your Azure subscription with a personal email (Gmail, Outlook.com, Yahoo, etc.), you MUST create an organizational Entra ID user before attempting to log into the Databricks account console. Personal emails cannot resolve to a specific Entra ID tenant, and the Databricks login flow will fail.
+      </div>
+
+      <h4>Why this is necessary</h4>
+      <p>When you sign up for Azure with a personal email (e.g., <code>yourname@gmail.com</code>), Microsoft creates:</p>
+      <ol class="steps">
+        <li>A <strong>personal Microsoft Account (MSA)</strong> linked to your email</li>
+        <li>An <strong>Entra ID tenant</strong> with an auto-generated domain (e.g., <code>yournamegmail.onmicrosoft.com</code>)</li>
+      </ol>
+      <p>Your personal email is technically an <em>external guest</em> inside your own tenant. When the Databricks account console (<code>accounts.azuredatabricks.net</code>) tries to authenticate you, it needs to route to a specific Entra ID tenant. But <code>gmail.com</code> is Google's domain, not an Entra ID tenant — so the login flow routes to the "Microsoft Services" consumer tenant, where your account doesn't exist.</p>
+
+      <h4>The error you'll see if you try with a personal email</h4>
+      <pre><code>"Selected user account does not exist in tenant 'Microsoft Services'
+and cannot access the application '2ff814a6-3304-4ab8-85cb-cd0e6f879c1d'
+in that tenant. The account needs to be added as an external user in
+the tenant first."</code></pre>
+
+      <p>This happens because:</p>
+      <pre><code>yourname@gmail.com
+  → Entra ID: "gmail.com? That's not my tenant"
+  → Routes to Microsoft Services consumer tenant
+  → User not found → LOGIN FAILS</code></pre>
+
+      <h4>Steps to fix this</h4>
+      <ol class="steps">
+        <li>Go to <strong>Azure portal</strong> → <strong>Microsoft Entra ID</strong> → <strong>Users</strong> → <strong>New user</strong> → <strong>Create new user</strong></li>
+        <li>Fill in:
+          <ul class="clean" style="margin-top: 8px;">
+            <li><strong>User principal name:</strong> <code>admin</code> (this becomes <code>admin@&lt;yourtenant&gt;.onmicrosoft.com</code>)</li>
+            <li><strong>Display name:</strong> <code>Databricks Admin</code></li>
+            <li><strong>Password:</strong> Create a strong password and note it down</li>
+          </ul>
+        </li>
+        <li>Click <strong>Create</strong></li>
+        <li>Now assign this new user the <strong>Global Administrator</strong> role: Entra ID → Users → click the new <code>admin</code> user → Assigned roles → Add assignments → search for Global Administrator → Add</li>
+        <li>Also give this user access to the Azure subscription: Subscriptions → click your subscription → Access control (IAM) → Add role assignment → Contributor → select the <code>admin</code> user → Save</li>
+        <li>Find your tenant domain: Entra ID → Overview → Primary domain (something like <code>yournamegmail.onmicrosoft.com</code>)</li>
+      </ol>
+
+      <h4>Record</h4>
+      <pre><code>Org user:       admin@&lt;yourtenant&gt;.onmicrosoft.com
+Tenant domain:  &lt;yourtenant&gt;.onmicrosoft.com
+Tenant ID:      _______________</code></pre>
+
+      <div class="info-box green">
+        <strong>Why <code>admin@...onmicrosoft.com</code> works but <code>yourname@gmail.com</code> doesn't</strong>
+        <pre style="margin-top:10px; background: rgba(0,0,0,0.2);"><code>admin@yourtenant.onmicrosoft.com
+  → Entra ID: "yourtenant.onmicrosoft.com? That's my tenant"
+  → Finds the native user directly
+  → Auth succeeds → passes identity to Databricks
+  → LOGIN WORKS
+
+yourname@gmail.com
+  → Entra ID: "gmail.com? That's not any Entra ID tenant"
+  → Routes to Microsoft consumer tenant
+  → User not found
+  → LOGIN FAILS</code></pre>
+      </div>
+    </div>
+
+    <!-- Lab 1.3 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 1.3</span>
+      <h3>Establish the First Account Admin</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li><strong>Sign out</strong> of the Azure portal completely</li>
+        <li><strong>Sign in</strong> with the organizational user you just created: <code>admin@&lt;yourtenant&gt;.onmicrosoft.com</code></li>
+        <li>Navigate to <strong><code>https://accounts.azuredatabricks.net</code></strong></li>
+        <li>Sign in with the same organizational credentials</li>
+        <li>Databricks automatically creates an <strong>account admin</strong> role for you upon first login</li>
+      </ol>
+
+      <div class="info-box blue">
+        <strong>What just happened conceptually</strong>
+        You now have access to the <strong>account console</strong> — the management plane for the top tier. Your organizational identity is now an <strong>account admin</strong>. The Global Administrator role was only needed for this bootstrapping step — it's not needed going forward.
+      </div>
+
+      <h4>Explore the account console</h4>
+      <ul class="clean">
+        <li><strong>Workspaces</strong> tab: You should see <code>dbw-auth-lab-dev</code> listed here</li>
+        <li><strong>User management</strong> tab: Check which users appear</li>
+        <li><strong>Catalog</strong> tab: A Unity Catalog metastore was auto-created for your region</li>
+      </ul>
+
+      <h4>Record</h4>
+      <pre><code>Account console:  https://accounts.azuredatabricks.net
+Account ID:       _______________ (find this in the URL or Settings)</code></pre>
+    </div>
+
+    <!-- Lab 1.4 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 1.4</span>
+      <h3>Understand the Ghost Admin Problem</h3>
+
+      <div class="info-box orange">
+        <strong>Real-World Scenario</strong>
+        When you created the workspace in Lab 1.1, you were signed in with your personal email. Azure passed that identity to Databricks as an admin. But that identity can't actually log into the account console. This creates a "ghost admin" — an admin who exists in the system but can never exercise their power.
+      </div>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>In the <strong>account console</strong> → <strong>User management</strong> → <strong>Users</strong> tab</li>
+        <li>Count how many users you see. You will likely see <strong>two or three users</strong>:</li>
+      </ol>
+
+      <table>
+        <thead><tr><th>User</th><th>How It Got Here</th><th>Can Login?</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>yourname@gmail.com</code></td>
+            <td>Azure workspace deployment pushed it</td>
+            <td class="no-td">✗ NO — gmail.com can't resolve to a tenant</td>
+          </tr>
+          <tr>
+            <td><code>yourname_gmail.com#EXT#@&lt;tenant&gt;.onmicrosoft.com</code></td>
+            <td>Automatic identity management synced the #EXT# shadow from Entra ID</td>
+            <td class="yes-td">✓ YES — the #EXT# UPN resolves to your tenant</td>
+          </tr>
+          <tr>
+            <td><code>admin@&lt;tenant&gt;.onmicrosoft.com</code></td>
+            <td>You logged into the account console in Lab 1.3</td>
+            <td class="yes-td">✓ YES — native org user, clean resolution</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Understanding the <code>#EXT#</code> user</h4>
+      <p>When you signed up for Azure with a personal email, Entra ID created a shadow representation of your account inside the tenant using the <code>#EXT#</code> convention:</p>
+      <pre><code>yourname_gmail.com#EXT#@yourtenant.onmicrosoft.com
+│                │     │                           │
+│  Original email│     │  Your tenant's domain     │
+│  (@ → _)       │     │                           │
+└────────────────┘     └───────────────────────────┘
+      "Who you are"         "Which tenant you're in"</code></pre>
+
+      <p>The <code>#EXT#</code> marker means "external user" — your real identity lives outside this tenant (in Microsoft's consumer account system), but a local reference exists so you can participate in the directory. If you go to <strong>Azure Portal</strong> → <strong>Entra ID</strong> → <strong>Users</strong> → click on your personal account, you'll see:</p>
+      <ul class="clean">
+        <li><strong>Identities:</strong> MicrosoftAccount (federated)</li>
+        <li><strong>B2B collaboration:</strong> "Current user is external"</li>
+        <li><strong>User type:</strong> Member (despite being external)</li>
+      </ul>
+
+      <div class="info-box red">
+        <strong>The Security Concern</strong>
+        Your <code>yourname@gmail.com</code> identity is listed as an <strong>Account admin</strong> in Databricks but can never actually log in to exercise that power. This is an orphaned admin — it shows up in audit reports and counts against your admin inventory.
+      </div>
+
+      <h4>Fix it</h4>
+      <p>Consider removing the account admin role from the Gmail identity (since it can never login anyway) and ensuring <code>admin@&lt;tenant&gt;.onmicrosoft.com</code> is your sole account admin:</p>
+      <ul class="clean">
+        <li>Account console → <strong>User management</strong> → click on the Gmail user</li>
+        <li><strong>Roles</strong> tab → toggle off <strong>Account admin</strong> (if possible)</li>
+        <li>Or leave it documented — you'll understand why it exists now</li>
+      </ul>
+
+      <div class="info-box green">
+        <strong>What You've Learned</strong>
+        When you create an Azure account with a personal email, you become an external guest in your own house. The organizational user (<code>admin@...onmicrosoft.com</code>) is the native resident. For anything that needs clean tenant resolution (like the Databricks account console), use the native resident.
+      </div>
+    </div>
+
+    <!-- Lab 1.5 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 1.5</span>
+      <h3>Create a Second Workspace</h3>
+      <p>To truly understand the two-tier model, you need multiple workspaces that share the same account-level identities.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Sign into the <strong>Azure portal</strong> with <code>admin@&lt;yourtenant&gt;.onmicrosoft.com</code></li>
+        <li><strong>Create a resource</strong> → <strong>Azure Databricks</strong> again</li>
+        <li>Fill in:
+          <ul class="clean" style="margin-top: 8px;">
+            <li><strong>Subscription:</strong> Same subscription</li>
+            <li><strong>Resource group:</strong> Same <code>rg-databricks-auth-lab</code></li>
+            <li><strong>Workspace name:</strong> <code>dbw-auth-lab-staging</code></li>
+            <li><strong>Region:</strong> Same region as before (required to share the Unity Catalog metastore)</li>
+            <li><strong>Pricing tier:</strong> <strong>Premium</strong></li>
+          </ul>
+        </li>
+        <li>Click <strong>Review + Create</strong> → <strong>Create</strong></li>
+        <li>After deployment, go to the <strong>account console</strong> → <strong>Workspaces</strong> tab</li>
+      </ol>
+
+      <div class="info-box blue">
+        <strong>Verify</strong>
+        You should now see both <code>dbw-auth-lab-dev</code> and <code>dbw-auth-lab-staging</code> listed. Both share the same account, the same identity pool, and the same Unity Catalog metastore.
+      </div>
+
+      <h4>Record</h4>
+      <pre><code>Dev workspace URL:     https://adb-&lt;numbers&gt;.&lt;number&gt;.azuredatabricks.net
+Staging workspace URL: https://adb-&lt;numbers&gt;.&lt;number&gt;.azuredatabricks.net</code></pre>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 2 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 02 — Users</div>
+    <h2>Users — Human Identities</h2>
+    <div class="divider"></div>
+    <p>This phase teaches you how users enter the Databricks system, how they're managed at the account level, and how they get assigned to workspaces.</p>
+
+    <!-- Lab 2.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 2.1</span>
+      <h3>Examine Your Own User Identity</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>In the <strong>account console</strong> → <strong>User management</strong> → <strong>Users</strong> tab</li>
+        <li>Find <code>admin@&lt;yourtenant&gt;.onmicrosoft.com</code> in the list</li>
+        <li>Click on it and examine:
+          <ul class="clean" style="margin-top: 8px;">
+            <li><strong>User information</strong> tab: Note the ID, External ID, Email</li>
+            <li><strong>Roles</strong> tab: You should see <strong>Account admin</strong> toggled on</li>
+            <li>Look for the banner: <em>"Details for this user are managed externally by the Identity Provider"</em> — this indicates Entra ID is the source of record</li>
+          </ul>
+        </li>
+        <li>Now check the workspace assignment: Account console → <strong>Workspaces</strong> → click <code>dbw-auth-lab-dev</code> → <strong>Permissions</strong></li>
+        <li>Verify your admin user appears in the permissions list</li>
+      </ol>
+
+      <div class="info-box blue">
+        <strong>Observe</strong>
+        Your single identity exists at the account level and can be assigned to both workspaces. This is identity federation in action — one identity, multiple workspace assignments.
+      </div>
+    </div>
+
+    <!-- Lab 2.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 2.2</span>
+      <h3>Create a Second User at the Account Level</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>First, create the user in <strong>Entra ID</strong> (so it's a proper organizational identity):
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Azure portal → <strong>Entra ID</strong> → <strong>Users</strong> → <strong>New user</strong> → <strong>Create new user</strong></li>
+            <li><strong>User principal name:</strong> <code>testuser</code></li>
+            <li><strong>Display name:</strong> <code>Test User</code></li>
+            <li><strong>Password:</strong> Set a password and note it</li>
+            <li>Click <strong>Create</strong></li>
+          </ul>
+        </li>
+        <li>Now add this user to the Databricks account: Account console → <strong>User management</strong> → <strong>Users</strong> → <strong>Add user</strong> → enter <code>testuser@&lt;yourtenant&gt;.onmicrosoft.com</code> → <strong>Add</strong></li>
+        <li><strong>Observe at this point:</strong> The user exists in the account but has <strong>no workspace access, no data access, no compute access</strong>. This is the "secure by default" principle — existence in the account grants nothing by itself.</li>
+        <li>Now assign this user to the <strong>dev</strong> workspace only: Account console → <strong>Workspaces</strong> → click <code>dbw-auth-lab-dev</code> → <strong>Permissions</strong> tab → <strong>Add permissions</strong> → search for <code>testuser</code> → set permission level to <strong>User</strong> → <strong>Save</strong></li>
+        <li>Verify the user is <strong>not</strong> in the staging workspace: Account console → <strong>Workspaces</strong> → click <code>dbw-auth-lab-staging</code> → <strong>Permissions</strong> tab → confirm the user is absent</li>
+      </ol>
+
+      <div class="info-box green">
+        <strong>What You've Demonstrated</strong>
+        The same account-level user is selectively assigned to workspaces. The account owns the identity; workspaces get assignments.
+      </div>
+    </div>
+
+    <!-- Lab 2.3 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 2.3</span>
+      <h3>Understand Deactivation vs Deletion</h3>
+
+      <div class="info-box orange">
+        <strong>Important Context</strong>
+        The Databricks UI deactivation toggle only appears for users managed through SCIM or automatic identity management. For users created manually in the Databricks account console, the UI typically only shows a <strong>Delete</strong> option. This is a UI limitation, not a conceptual one — deactivation is always available via the API.
+      </div>
+
+      <h4>Why the toggle doesn't appear for manually created users</h4>
+      <p>When you click on <code>testuser</code> in the account console, you'll see:</p>
+      <ul class="clean">
+        <li>A <strong>Delete user</strong> button (top right)</li>
+        <li>First name and Last name fields</li>
+        <li>But <strong>no deactivation toggle</strong></li>
+      </ul>
+      <p>This happens because without SCIM or automatic identity management configured, Databricks treats the user as "manually managed." The deactivation toggle surfaces only when Databricks knows an identity provider is managing the user lifecycle.</p>
+
+      <div class="info-box purple">
+        <strong>Module 1 Insight</strong>
+        The full identity lifecycle management (including deactivation) requires the provisioning infrastructure covered in Module 2. Manual management is limited.
+      </div>
+
+      <h4>Experience deactivation via the API</h4>
+      <p>You can still deactivate the user via the SCIM API. Open a notebook in the dev workspace or use <code>curl</code>:</p>
+
+      <pre><code># Find your account ID from the account console URL
+ACCOUNT_ID="&lt;your-account-id&gt;"
+
+# Find the user's Databricks ID from the account console
+# (click on testuser → note the ID field, e.g., 140949398113299)
+USER_ID="&lt;testuser-databricks-id&gt;"
+
+# You'll need an access token — generate one from the workspace
+# Settings → Developer → Access tokens → Generate new token
+TOKEN="&lt;your-token&gt;"
+
+# Deactivate the user
+curl -X PATCH \
+  "https://accounts.azuredatabricks.net/api/2.0/accounts/${ACCOUNT_ID}/scim/v2/Users/${USER_ID}" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+    "Operations": [{
+      "op": "replace",
+      "path": "active",
+      "value": false
+    }]
+  }'</code></pre>
+
+      <ol class="steps">
+        <li>After running this, go back to the account console → User management → Users</li>
+        <li>The testuser's status should now show as <strong>deactivated</strong> (or the user may be hidden from the default "active users" view — use the search to find them)</li>
+        <li>To <strong>reactivate</strong>, run the same call with <code>"value": true</code></li>
+      </ol>
+
+      <div class="info-box green">
+        <strong>What This Teaches</strong>
+        Deactivation is always available via the API. The UI toggle is a convenience that requires SCIM integration. In production, you never manually deactivate users — your IdP handles it automatically through SCIM sync (covered in Module 2).
+      </div>
+
+      <p><strong>Reactivate the testuser</strong> before continuing — you'll need them active for later labs.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 3 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 03 — Service Principals</div>
+    <h2>Service Principals — Machine Identities</h2>
+    <div class="divider"></div>
+    <p>This phase teaches you to create, configure, and use service principals — the non-human identities that should run your production workloads.</p>
+
+    <!-- Lab 3.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 3.1</span>
+      <h3>Create a Databricks-Managed Service Principal</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Account console → <strong>User management</strong> → <strong>Service principals</strong> tab</li>
+        <li>Click <strong>Add service principal</strong></li>
+        <li>Select <strong>Databricks managed</strong> under Management type</li>
+        <li>Enter display name: <code>sp-etl-pipeline</code></li>
+        <li>Click <strong>Add</strong></li>
+      </ol>
+
+      <h4>Record the Application ID — you'll need it throughout</h4>
+      <pre><code>SP Display Name:  sp-etl-pipeline
+Application ID:   _______________</code></pre>
+
+      <ol class="steps">
+        <li value="6">Click on <code>sp-etl-pipeline</code> to explore its detail page:
+          <ul class="clean" style="margin-top: 8px;">
+            <li><strong>Roles</strong> tab: No admin roles by default (good — least privilege)</li>
+            <li><strong>Permissions</strong> tab: You (the creator) are listed as <strong>Service principal: Manager</strong></li>
+            <li><strong>Workspaces</strong> tab: Not assigned to any workspace yet</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Lab 3.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 3.2</span>
+      <h3>Assign the SP to a Workspace and Configure Entitlements</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Account console → <strong>Workspaces</strong> → click <code>dbw-auth-lab-dev</code></li>
+        <li><strong>Permissions</strong> tab → <strong>Add permissions</strong></li>
+        <li>Search for <code>sp-etl-pipeline</code> → set permission level to <strong>User</strong> → <strong>Save</strong></li>
+        <li>Now configure entitlements for the SP in the workspace:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Open the <strong>dev workspace</strong> UI (launch from Azure portal or navigate to the workspace URL)</li>
+            <li>Go to Settings → <strong>Identity and access</strong> → <strong>Service principals</strong> → <strong>Manage</strong></li>
+            <li>Find <code>sp-etl-pipeline</code> → click on it</li>
+            <li>Under <strong>Entitlements</strong>, enable <code>Workspace access</code> and <code>Databricks SQL access</code></li>
+            <li>Do NOT enable <code>Allow cluster creation</code> (following least-privilege)</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Lab 3.3 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 3.3</span>
+      <h3>Generate an OAuth Secret</h3>
+      <p>This is the credential the SP will use to authenticate via OAuth M2M.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Account console → <strong>User management</strong> → <strong>Service principals</strong> → <code>sp-etl-pipeline</code></li>
+        <li>Click the <strong>Secrets</strong> tab</li>
+        <li>Click <strong>Generate secret</strong></li>
+        <li><strong>IMMEDIATELY</strong> copy and save both values — the secret is only shown once:</li>
+      </ol>
+
+      <pre><code>Client ID (Application ID): _______________
+Client Secret:               _______________</code></pre>
+
+      <div class="info-box red">
+        <strong>Security Note</strong>
+        In a production environment, this secret would go into Azure Key Vault or another secret manager. Never put it in a notebook, a repo, or a config file that might be committed to version control.
+      </div>
+    </div>
+
+    <!-- Lab 3.4 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 3.4</span>
+      <h3>Experience the Manager vs User Role Gotcha</h3>
+      <p>This is the most commonly missed step. Let's observe the issue first, then fix it.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Account console → <strong>User management</strong> → <strong>Service principals</strong> → <code>sp-etl-pipeline</code></li>
+        <li>Click the <strong>Permissions</strong> tab</li>
+        <li>Observe: You have the <strong>Service principal: Manager</strong> role (auto-assigned to the creator)</li>
+        <li>Notice: You do <strong>NOT</strong> have the <strong>Service principal: User</strong> role</li>
+      </ol>
+
+      <h4>What this means in practice</h4>
+      <ul class="clean">
+        <li>You CAN configure the SP, generate secrets, manage its roles (<strong>Manager</strong>)</li>
+        <li>You CANNOT set a job's "Run As" to this SP — you'll get a permission error (<strong>needs User</strong>)</li>
+        <li>You CANNOT create PATs on behalf of this SP (<strong>needs User</strong>)</li>
+      </ul>
+
+      <ol class="steps">
+        <li value="5"><strong>Fix it:</strong> Click <strong>Grant access</strong> → search for your own email (<code>admin@&lt;tenant&gt;.onmicrosoft.com</code>) → select <strong>Service principal: User</strong> → <strong>Save</strong></li>
+        <li>Verify by checking the Permissions tab again — you should see two role entries for yourself:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Service principal: Manager</li>
+            <li>Service principal: User</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="info-box red">
+        <strong>The Lesson</strong>
+        Manager and User are separate roles. The creator only gets Manager. You must explicitly grant User to anyone who needs to run jobs as this SP. Forgetting this step is the #1 reason "Run As" fails in production.
+      </div>
+    </div>
+
+    <!-- Lab 3.5 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 3.5</span>
+      <h3>Create an Entra ID Managed SP (Azure Only)</h3>
+      <p>On Azure, you can also create a service principal that integrates with Entra ID, allowing it to access both Databricks and other Azure services with the same identity.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Go to <strong>Azure portal</strong> → <strong>Entra ID</strong> → <strong>App registrations</strong> → <strong>New registration</strong>
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Name: <code>sp-external-integration</code></li>
+            <li>Supported account types: <strong>Single tenant</strong></li>
+            <li>Click <strong>Register</strong></li>
+          </ul>
+        </li>
+        <li>Copy the <strong>Application (client) ID</strong> from the Overview page:
+          <pre style="margin-top:8px;"><code>Entra ID SP Application ID: _______________</code></pre>
+        </li>
+        <li>Link it to Databricks:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Account console → <strong>User management</strong> → <strong>Service principals</strong> → <strong>Add service principal</strong></li>
+            <li>Select <strong>Microsoft Entra ID managed</strong></li>
+            <li>Paste the Application ID from step 2</li>
+            <li>Enter display name: <code>sp-external-integration</code></li>
+            <li>Click <strong>Add</strong></li>
+          </ul>
+        </li>
+      </ol>
+
+      <h4>Compare the two SPs</h4>
+      <table>
+        <thead><tr><th>Property</th><th>sp-etl-pipeline</th><th>sp-external-integration</th></tr></thead>
+        <tbody>
+          <tr><td>Management type</td><td>Databricks managed</td><td>Entra ID managed</td></tr>
+          <tr><td>Auth methods</td><td>Databricks OAuth, PAT</td><td>Databricks OAuth, Entra ID tokens</td></tr>
+          <tr><td>Can access Azure services</td><td class="no-td">✗ No</td><td class="yes-td">✓ Yes (if Azure roles assigned)</td></tr>
+          <tr><td>Managed in</td><td>Databricks only</td><td>Entra ID + Databricks</td></tr>
+          <tr><td>Best for</td><td>Databricks-only automation</td><td>Cross-platform (Databricks + Azure)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 4 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 04 — Groups</div>
+    <h2>Groups — Permission Containers</h2>
+    <div class="divider"></div>
+    <p>This phase teaches you to create groups at the correct level (account), observe the workspace-local group trap, and build a practical permission hierarchy.</p>
+
+    <!-- Lab 4.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 4.1</span>
+      <h3>Create Account-Level Groups</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Account console → <strong>User management</strong> → <strong>Groups</strong> tab</li>
+        <li>Create three groups by clicking <strong>Add group</strong> for each:</li>
+      </ol>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">👥</span> Group 1: data-engineers</div>
+        <p style="margin:0; font-size:13px;">Add members: <code>admin@&lt;tenant&gt;.onmicrosoft.com</code> + <code>sp-etl-pipeline</code></p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">👥</span> Group 2: data-analysts</div>
+        <p style="margin:0; font-size:13px;">Add members: <code>testuser@&lt;tenant&gt;.onmicrosoft.com</code></p>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">👥</span> Group 3: data-platform (parent)</div>
+        <p style="margin:0; font-size:13px;">Add members: the group <code>data-engineers</code> + the group <code>data-analysts</code></p>
+      </div>
+
+      <p>You've just created a <strong>nested group hierarchy:</strong></p>
+      <pre><code>data-platform
+├── data-engineers
+│   ├── admin@&lt;tenant&gt;.onmicrosoft.com
+│   └── sp-etl-pipeline
+└── data-analysts
+    └── testuser@&lt;tenant&gt;.onmicrosoft.com</code></pre>
+
+      <ol class="steps">
+        <li value="3">Assign the <code>data-platform</code> group to the dev workspace:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Account console → <strong>Workspaces</strong> → <code>dbw-auth-lab-dev</code> → <strong>Permissions</strong></li>
+            <li><strong>Add permissions</strong> → search for <code>data-platform</code> → set to <strong>User</strong> → <strong>Save</strong></li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="info-box blue">
+        <strong>What This Does</strong>
+        Every member of <code>data-platform</code> (including all members of nested sub-groups) now has access to the dev workspace. If you add someone to <code>data-engineers</code> tomorrow, they automatically get workspace access through inheritance.
+      </div>
+    </div>
+
+    <!-- Lab 4.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 4.2</span>
+      <h3>Create a Workspace-Local Group (The Anti-Pattern)</h3>
+      <p>Now let's deliberately create the wrong kind of group to see the consequences.</p>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Open the <strong>dev workspace</strong> UI</li>
+        <li>Settings → <strong>Identity and access</strong> → next to <strong>Groups</strong>, click <strong>Manage</strong></li>
+        <li>Click <strong>Add group</strong> → name it <code>local-test-group</code> → add your email → <strong>Save</strong></li>
+        <li>Now go to the <strong>account console</strong> → <strong>User management</strong> → <strong>Groups</strong> tab</li>
+        <li>Search for <code>local-test-group</code></li>
+      </ol>
+
+      <div class="info-box orange">
+        <strong>Observe</strong>
+        The group does <strong>NOT</strong> appear at the account level. It's trapped inside the workspace. This is a workspace-local group.
+      </div>
+
+      <ol class="steps">
+        <li value="6">Now test the Unity Catalog limitation. Open a SQL editor in the dev workspace and run:</li>
+      </ol>
+
+      <pre><code>-- First, create a test catalog and table
+CREATE CATALOG IF NOT EXISTS auth_lab;
+CREATE SCHEMA IF NOT EXISTS auth_lab.test;
+CREATE TABLE IF NOT EXISTS auth_lab.test.sample (id INT, value STRING);
+
+-- Try to grant access to the workspace-local group
+GRANT USE CATALOG ON CATALOG auth_lab TO `local-test-group`;</code></pre>
+
+      <div class="info-box red">
+        <strong>Expected Result</strong>
+        This will <strong>fail</strong> with an error indicating the group is not recognized. Workspace-local groups cannot be used in Unity Catalog GRANT statements.
+      </div>
+
+      <ol class="steps">
+        <li value="7">Now try the same grant with the account-level group:</li>
+      </ol>
+
+      <pre><code>GRANT USE CATALOG ON CATALOG auth_lab TO `data-analysts`;</code></pre>
+
+      <div class="info-box green">
+        <strong>Expected Result</strong>
+        This <strong>succeeds</strong>. Account-level groups are fully recognized by Unity Catalog.
+      </div>
+
+      <div class="info-box purple">
+        <strong>The Lesson Is Visceral</strong>
+        You've now seen firsthand why Databricks insists on account-level groups. Workspace-local groups look like they work, until you try to use them for data governance.
+      </div>
+    </div>
+
+    <!-- Lab 4.3 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 4.3</span>
+      <h3>Verify Group Nesting Inheritance</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>In the dev workspace SQL editor, run:</li>
+      </ol>
+
+      <pre><code>-- Grant to the parent group
+GRANT USE CATALOG ON CATALOG auth_lab TO `data-platform`;
+GRANT USE SCHEMA ON SCHEMA auth_lab.test TO `data-platform`;
+GRANT SELECT ON SCHEMA auth_lab.test TO `data-platform`;</code></pre>
+
+      <ol class="steps">
+        <li value="2">Now check effective permissions:</li>
+      </ol>
+
+      <pre><code>-- Check grants on the catalog
+SHOW GRANTS ON CATALOG auth_lab;</code></pre>
+
+      <div class="info-box blue">
+        <strong>Observe</strong>
+        The grant was made to <code>data-platform</code>, but members of <code>data-analysts</code> (a nested sub-group) inherit the permission. One grant at the top flows down to all nested members.
+      </div>
+    </div>
+
+    <!-- Lab 4.4 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 4.4</span>
+      <h3>Clean Up the Workspace-Local Group</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Dev workspace → Settings → <strong>Identity and access</strong> → <strong>Groups</strong> → <strong>Manage</strong></li>
+        <li>Find <code>local-test-group</code> → click the kebab menu → <strong>Delete</strong></li>
+      </ol>
+
+      <p>In a real environment, you'd migrate workspace-local groups to account groups rather than deleting them. Databricks provides migration tooling for this purpose.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 5 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 05 — Admin Hierarchy</div>
+    <h2>The Default <code>admins</code> Group and Admin Role Hierarchy</h2>
+    <div class="divider"></div>
+
+    <!-- Lab 5.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 5.1</span>
+      <h3>Inspect the Built-In Groups</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Dev workspace → Settings → <strong>Identity and access</strong> → <strong>Groups</strong> → <strong>Manage</strong></li>
+        <li>Find the <strong><code>admins</code></strong> group — this is a built-in group that cannot be deleted</li>
+        <li>Click on it and see who's in it</li>
+      </ol>
+
+      <div class="info-box purple">
+        <strong>Key Understanding</strong>
+        Membership in the <code>admins</code> group = workspace admin privileges. This is how workspace admin is technically implemented — it's a group membership, not a separate flag.
+      </div>
+    </div>
+
+    <!-- Lab 5.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 5.2</span>
+      <h3>Map the Admin Role Hierarchy</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li><strong>Account admin:</strong> Account console → <strong>User management</strong> → <strong>Users</strong> → filter by "Only account admins"
+          <ul class="clean" style="margin-top: 8px;">
+            <li>List who has account admin: _______________</li>
+            <li>Include any ghost admins (personal email users who can't actually login) — document them</li>
+          </ul>
+        </li>
+        <li><strong>Workspace admin (dev):</strong> Dev workspace → Settings → <strong>Identity and access</strong> → <strong>Groups</strong> → check <code>admins</code> membership</li>
+        <li><strong>Workspace admin (staging):</strong> Staging workspace → same check</li>
+        <li><strong>Metastore admin:</strong> Account console → <strong>Catalog</strong> → click your metastore → check admin assignment</li>
+      </ol>
+
+      <h4>Record your admin map</h4>
+      <pre><code>Account admins:            [list emails — note which can actually login]
+Ghost admins:              [personal emails that can't access account console]
+Dev workspace admins:      [list emails]
+Staging workspace admins:  [list emails]
+Metastore admin:           [email or "none assigned"]</code></pre>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 6 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 06 — Federation</div>
+    <h2>Verify Identity Federation End-to-End</h2>
+    <div class="divider"></div>
+    <p>This phase ties everything together by proving the identity model works across workspaces.</p>
+
+    <!-- Lab 6.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 6.1</span>
+      <h3>The Cross-Workspace Identity Test</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Assign the <code>data-platform</code> group to the <strong>staging</strong> workspace:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>Account console → <strong>Workspaces</strong> → <code>dbw-auth-lab-staging</code> → <strong>Permissions</strong></li>
+            <li><strong>Add permissions</strong> → <code>data-platform</code> → <strong>User</strong> → <strong>Save</strong></li>
+          </ul>
+        </li>
+        <li>Also assign <code>sp-etl-pipeline</code> directly to the staging workspace:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>In the same Permissions tab → <strong>Add permissions</strong> → search for <code>sp-etl-pipeline</code> → <strong>User</strong> → <strong>Save</strong></li>
+          </ul>
+        </li>
+        <li>Now verify: In the <strong>staging</strong> workspace, go to Settings → Identity and access → Users:
+          <ul class="clean" style="margin-top: 8px;">
+            <li>All members of <code>data-platform</code> (including nested sub-group members) should be visible</li>
+            <li>The service principal <code>sp-etl-pipeline</code> should be visible</li>
+          </ul>
+        </li>
+        <li>The testuser should now appear in BOTH workspaces — all through a single group assignment at the account level.</li>
+      </ol>
+
+      <div class="info-box green">
+        <strong>What You've Proven</strong>
+        One identity definition at the account level → one group assignment → access to both workspaces. This is the power of identity federation combined with account-level groups.
+      </div>
+    </div>
+
+    <!-- Lab 6.2 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 6.2</span>
+      <h3>The Service Principal Cross-Workspace Test</h3>
+
+      <h4>Steps</h4>
+      <ol class="steps">
+        <li>Install the Databricks CLI and SDK if you haven't already:</li>
+      </ol>
+
+      <pre><code>pip install databricks-sdk databricks-cli --upgrade</code></pre>
+
+      <ol class="steps">
+        <li value="2">Create a <code>.databrickscfg</code> profile for the service principal pointing at the dev workspace:</li>
+      </ol>
+
+      <pre><code>cat &gt;&gt; ~/.databrickscfg &lt;&lt; 'EOF'
+
+[sp-etl-dev]
+host = https://adb-&lt;your-dev-workspace-numbers&gt;.azuredatabricks.net
+client_id = &lt;sp-etl-pipeline Application ID from Lab 3.1&gt;
+client_secret = &lt;secret from Lab 3.3&gt;
+EOF</code></pre>
+
+      <ol class="steps">
+        <li value="3">Test authentication against the dev workspace:</li>
+      </ol>
+
+      <pre><code>databricks current-user me --profile sp-etl-dev</code></pre>
+
+      <p><strong>Expected:</strong> Returns the service principal's identity details.</p>
+
+      <ol class="steps">
+        <li value="4">Now create a second profile pointing at the <strong>staging</strong> workspace:</li>
+      </ol>
+
+      <pre><code>cat &gt;&gt; ~/.databrickscfg &lt;&lt; 'EOF'
+
+[sp-etl-staging]
+host = https://adb-&lt;your-staging-workspace-numbers&gt;.azuredatabricks.net
+client_id = &lt;same Application ID&gt;
+client_secret = &lt;same secret&gt;
+EOF</code></pre>
+
+      <ol class="steps">
+        <li value="5">Test authentication against the staging workspace:</li>
+      </ol>
+
+      <pre><code>databricks current-user me --profile sp-etl-staging</code></pre>
+
+      <p><strong>Expected:</strong> Same SP identity, different workspace. One service principal, two workspaces — exactly the pattern you'd use for a pipeline that promotes data from dev to staging.</p>
+
+      <div class="info-box green">
+        <strong>What You've Proven</strong>
+        A single service principal with a single OAuth secret can authenticate to multiple workspaces. The identity lives at the account level; the workspace assignment determines where it can operate. This is identity federation working end-to-end.
+      </div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ PHASE 7 ═══ -->
+  <div class="section">
+    <div class="section-label">Phase 07 — Documentation</div>
+    <h2>Document Your Identity Landscape</h2>
+    <div class="divider"></div>
+    <p>This final phase consolidates everything into a reference document.</p>
+
+    <!-- Lab 7.1 -->
+    <div class="lab-block">
+      <span class="lab-tag">Lab 7.1</span>
+      <h3>Build Your Identity Map</h3>
+      <p>Fill in this template with everything you've created:</p>
+
+      <pre><code>=== DATABRICKS IDENTITY LANDSCAPE ===
+
+ACCOUNT
+  Account console: https://accounts.azuredatabricks.net
+  Account ID:      _______________
+  Tenant domain:   &lt;yourtenant&gt;.onmicrosoft.com
+  Region:          _______________
+  Metastore:       _______________
+
+WORKSPACES
+  ┌─────────────────────────────────────────────────────┐
+  │ dbw-auth-lab-dev                                     │
+  │ URL: _______________                                 │
+  │ Identity federation: Enabled                         │
+  │ Assigned: data-platform (group), sp-etl-pipeline     │
+  │ Workspace admins: _______________                    │
+  └─────────────────────────────────────────────────────┘
+  ┌─────────────────────────────────────────────────────┐
+  │ dbw-auth-lab-staging                                 │
+  │ URL: _______________                                 │
+  │ Identity federation: Enabled                         │
+  │ Assigned: data-platform (group), sp-etl-pipeline     │
+  │ Workspace admins: _______________                    │
+  └─────────────────────────────────────────────────────┘
+
+USERS
+  ┌────────────────────────────────────┬──────────┬──────────────┬────────────┐
+  │ Email                              │ Roles    │ Workspaces   │ Can Login? │
+  ├────────────────────────────────────┼──────────┼──────────────┼────────────┤
+  │ admin@&lt;tenant&gt;.onmicrosoft.com     │ Acct+WS  │ dev, staging │ YES        │
+  │ testuser@&lt;tenant&gt;.onmicrosoft.com  │ User     │ dev, staging │ YES        │
+  │ yourname@gmail.com                 │ Acct adm │ dev          │ NO (ghost) │
+  │ yourname_gmail.com#EXT#@&lt;tenant&gt;   │ Acct adm │ -            │ YES        │
+  └────────────────────────────────────┴──────────┴──────────────┴────────────┘
+
+  Note: Gmail and #EXT# users are artifacts of personal-account setup.
+  In production, only org users (@company.com or @tenant.onmicrosoft.com)
+  should exist.
+
+SERVICE PRINCIPALS
+  ┌────────────────────────────┬──────────┬──────────────┬───────────────┐
+  │ Name                       │ Type     │ Workspaces   │ Roles granted │
+  ├────────────────────────────┼──────────┼──────────────┼───────────────┤
+  │ sp-etl-pipeline            │ DB-mgd   │ dev, staging │ Mgr + User    │
+  │ sp-external-integration    │ EntraID  │ (none yet)   │ -             │
+  └────────────────────────────┴──────────┴──────────────┴───────────────┘
+
+GROUPS (ACCOUNT-LEVEL)
+  data-platform
+  ├── data-engineers
+  │   ├── admin@&lt;tenant&gt;.onmicrosoft.com
+  │   └── sp-etl-pipeline
+  └── data-analysts
+      └── testuser@&lt;tenant&gt;.onmicrosoft.com
+
+GROUPS (WORKSPACE-LOCAL)
+  (none — deleted local-test-group after proving it can't
+   be used in Unity Catalog)
+
+UNITY CATALOG GRANTS
+  auth_lab catalog:
+    USE CATALOG → data-platform, data-analysts
+  auth_lab.test schema:
+    USE SCHEMA → data-platform
+    SELECT     → data-platform</code></pre>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ CLEANUP ═══ -->
+  <div class="section">
+    <div class="section-label">Cleanup</div>
+    <h2>Optional Cleanup</h2>
+    <div class="divider"></div>
+    <p>If you want to avoid ongoing costs:</p>
+
+    <ol class="steps">
+      <li><strong>Delete both workspaces</strong> in the Azure portal (Resource group → delete resources, or delete the entire resource group)</li>
+      <li><strong>Deactivate (don't delete)</strong> the service principals and test users in the account console — preserves learning artifacts</li>
+      <li>The Unity Catalog metastore persists at the account level and incurs no cost on its own</li>
+    </ol>
+
+    <div class="info-box blue">
+      <strong>Continuing to Module 2?</strong>
+      Keep everything running — the next module builds directly on this infrastructure, adding SSO, SCIM provisioning, and automated identity lifecycle management.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════ DEBRIEF ═══ -->
+  <div class="section">
+    <div class="section-label">Debrief</div>
+    <h2>Lab Debrief — What You Experienced</h2>
+    <div class="divider"></div>
+
+    <table>
+      <thead><tr><th>Lab</th><th>Module 1 Concept Demonstrated</th></tr></thead>
+      <tbody>
+        <tr><td>1.1</td><td>Workspace creation triggers account creation behind the scenes</td></tr>
+        <tr><td>1.2</td><td>Personal emails can't resolve to Entra ID tenants — org users required for Databricks account console</td></tr>
+        <tr><td>1.3</td><td>First account admin bootstrapping via Entra ID Global Admin</td></tr>
+        <tr><td>1.4</td><td>Ghost admins, #EXT# shadow users, and duplicate identity problem with personal accounts</td></tr>
+        <tr><td>1.5</td><td>Multiple workspaces sharing one account</td></tr>
+        <tr><td>2.1</td><td>Users are account-level identities assigned to workspaces</td></tr>
+        <tr><td>2.2</td><td>Account-level user creation → selective workspace assignment</td></tr>
+        <tr><td>2.3</td><td>Deactivation requires SCIM/IdP integration; manual users only get Delete in UI</td></tr>
+        <tr><td>3.1–3.3</td><td>Service principal creation, workspace assignment, and OAuth secret generation</td></tr>
+        <tr><td>3.4</td><td>Manager ≠ User role gotcha (most commonly missed step)</td></tr>
+        <tr><td>3.5</td><td>Databricks-managed vs Entra ID managed SPs</td></tr>
+        <tr><td>4.1</td><td>Account-level groups with nesting</td></tr>
+        <tr><td>4.2</td><td>Workspace-local group failure in Unity Catalog GRANT</td></tr>
+        <tr><td>4.3</td><td>Privilege inheritance through nested groups</td></tr>
+        <tr><td>5.1–5.2</td><td>Built-in <code>admins</code> group and admin role hierarchy (including ghost admin mapping)</td></tr>
+        <tr><td>6.1–6.2</td><td>Identity federation: same identities across multiple workspaces, same SP secret for both</td></tr>
+        <tr><td>7.1</td><td>Identity landscape documentation as operational practice</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════ KEY LESSONS ═══ -->
+  <div class="section">
+    <div class="section-label">Takeaways</div>
+    <h2>Key Real-World Lessons</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">1</span> Always create an organizational Entra ID user before setting up Databricks</div>
+      <p style="margin:0; font-size:13px;">Personal emails (Gmail, Outlook.com) create tenant resolution failures, ghost admins, and duplicate identities.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">2</span> The deactivation toggle requires SCIM/IdP integration</div>
+      <p style="margin:0; font-size:13px;">Without it, you're limited to API calls or deletion. This is why Module 2 (SCIM setup) is the natural next step.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">3</span> Manager ≠ User on service principals</div>
+      <p style="margin:0; font-size:13px;">You'll forget this at least once in production. When a "Run As" job fails with a permission error, check this first.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">4</span> Workspace-local groups are a trap</div>
+      <p style="margin:0; font-size:13px;">They look functional until the moment you need them in Unity Catalog. Always create groups at the account level.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">5</span> Document your identity landscape</div>
+      <p style="margin:0; font-size:13px;">The map you built in Phase 7 is the kind of artifact that prevents "who has access to what?" from becoming an unanswerable question.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Lab Complete — Module 1</div>
+    <ul>
+      <li>Two workspaces created and sharing one account</li>
+      <li>Native org admin established; ghost admins identified</li>
+      <li>Second user created and selectively assigned to a workspace</li>
+      <li>Databricks-managed and Entra ID managed SPs configured with OAuth secrets</li>
+      <li>Manager + User roles correctly granted on the SP</li>
+      <li>Account-level group hierarchy built (data-platform → data-engineers + data-analysts)</li>
+      <li>Workspace-local group failure observed in Unity Catalog GRANT</li>
+      <li>Identity federation proven end-to-end across both workspaces</li>
+      <li>Identity landscape documented as a reference artifact</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 2: Identity Provisioning — SSO, SCIM &amp; JIT</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>
