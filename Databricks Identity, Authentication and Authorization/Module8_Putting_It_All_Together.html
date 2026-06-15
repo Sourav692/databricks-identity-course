@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 8 — Putting It All Together</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-green { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box.purple { background: rgba(139,92,246,0.06); border-color: var(--accent3); color: #c4b5fd; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── DIAGRAM: Layered Stack (composition) ── */
+  .stack {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stack-layer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border-radius: 10px;
+    border: 1px solid;
+    font-size: 13px;
+  }
+  .stack-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .stack-content { flex: 1; }
+  .stack-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+  .stack-desc { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .sl-1 { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.25); color: #c4b5fd; }
+  .sl-1 .stack-num { background: rgba(139,92,246,0.2); color: #c4b5fd; }
+  .sl-2 { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.25); color: #93c5fd; }
+  .sl-2 .stack-num { background: rgba(59,130,246,0.2); color: #93c5fd; }
+  .sl-3 { background: rgba(6,182,212,0.08); border-color: rgba(6,182,212,0.25); color: #67e8f9; }
+  .sl-3 .stack-num { background: rgba(6,182,212,0.2); color: #67e8f9; }
+  .sl-4 { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .sl-4 .stack-num { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .sl-5 { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.25); color: #fcd34d; }
+  .sl-5 .stack-num { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .sl-6 { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); color: #fca5a5; }
+  .sl-6 .stack-num { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .sl-7 { background: rgba(100,116,139,0.1); border-color: rgba(100,116,139,0.25); color: #cbd5e1; }
+  .sl-7 .stack-num { background: rgba(100,116,139,0.25); color: #cbd5e1; }
+
+  /* ── DIAGRAM: CI/CD Flow ── */
+  .cicd-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .cicd-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .cicd-stage {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+  }
+  .cicd-box {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-size: 12px;
+  }
+  .cicd-1 { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); color: #c4b5fd; }
+  .cicd-2 { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+  .cicd-3 { background: rgba(6,182,212,0.1); border-color: rgba(6,182,212,0.3); color: #67e8f9; }
+  .cicd-4 { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+  .cicd-5 { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+
+  /* ── DIAGRAM: Three-Role Admin ── */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .role-card {
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    border: 1px solid;
+  }
+  .role-icon { font-size: 24px; margin-bottom: 10px; }
+  .role-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .role-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .role-list { text-align: left; list-style: none; }
+  .role-list li { font-size: 11px; padding: 3px 0; color: var(--muted); padding-left: 12px; position: relative; }
+  .role-list li::before { content: '·'; position: absolute; left: 0; color: var(--accent); }
+  .rc-acct { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.2); }
+  .rc-acct .role-name { color: #fca5a5; }
+  .rc-ws { background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.2); }
+  .rc-ws .role-name { color: #93c5fd; }
+  .rc-meta { background: rgba(6,182,212,0.06); border-color: rgba(6,182,212,0.2); }
+  .rc-meta .role-name { color: #67e8f9; }
+
+  /* ── DIAGRAM: Anti-pattern grid ── */
+  .anti-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .anti-card {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .anti-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fca5a5;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .anti-fix {
+    font-size: 11px;
+    color: #6ee7b7;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(239,68,68,0.15);
+  }
+  .anti-fix::before { content: '✓ '; color: var(--green); }
+  .anti-desc { font-size: 12px; color: #94a3b8; line-height: 1.5; }
+
+  /* ── DIAGRAM: SP per purpose ── */
+  .sp-tree {
+    max-width: 580px;
+    margin: 0 auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .sp-tree-item {
+    padding: 8px 14px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: #fcd34d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sp-tree-purpose { color: var(--muted); font-size: 10px; }
+
+  /* ── DIAGRAM: Hardening checklist ── */
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .check-mark {
+    width: 16px; height: 16px;
+    border-radius: 3px;
+    border: 1px solid var(--green);
+    background: rgba(16,185,129,0.1);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font-size: 10px;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── REVIEW LOOP ── */
+  .loop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 700px;
+    margin: 0 auto;
+    gap: 4px;
+  }
+  .loop-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .loop-step::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 22px;
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .loop-step:last-child::after { display: none; }
+  .loop-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin: 0 auto 8px;
+    border: 1px solid;
+  }
+  .loop-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+  }
+  .loop-desc {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .lp-c { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+  .lp-i { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+  .lp-e { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+  .lp-r { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+  .lp-p { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #c4b5fd; }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  /* ── SUMMARY ── */
+  .summary-box {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .summary-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 8</div>
+  <h1>Putting It All Together<br>Patterns &amp; Hardening</h1>
+  <p>Composing the seven prior layers into production-ready patterns: CI/CD pipelines, analyst access, admin separation, anti-patterns to avoid, and a layered hardening checklist.</p>
+  <div>
+    <span class="pill pill-purple">🧩 Patterns</span>
+    <span class="pill pill-cyan">🛡 Hardening</span>
+    <span class="pill pill-blue">📋 Review</span>
+    <span class="pill pill-green">✅ Production</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why This Module</div>
+        <div class="toc-item"><span>02</span>Composition</div>
+        <div class="toc-item"><span>03</span>CI/CD Pattern</div>
+        <div class="toc-item"><span>04</span>Analyst Pattern</div>
+        <div class="toc-item"><span>05</span>Admin Separation</div>
+        <div class="toc-item"><span>06</span>SP Hierarchy</div>
+        <div class="toc-item"><span>07</span>Anti-Patterns</div>
+        <div class="toc-item"><span>08</span>Hardening</div>
+        <div class="toc-item"><span>09</span>Review Process</div>
+        <div class="toc-item"><span>10</span>Production Bar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Why This Module</div>
+    <h2>From Layers to Systems</h2>
+    <div class="divider"></div>
+    <p>Modules 1–7 examined each layer of the Databricks auth stack <em>in isolation</em>. Production environments don't experience layers in isolation — every action composes them all simultaneously.</p>
+    <p>This module synthesizes everything into <strong>composable patterns</strong> for the situations you'll actually face: building CI/CD, onboarding analysts, separating admin roles, designing service principal hierarchies, and hardening against the most common failures.</p>
+
+    <div class="info-box blue">
+      <strong>Goal of This Module</strong>
+      Not to introduce new mechanisms — to teach you how to compose the mechanisms you already know into systems that work, scale, and survive personnel changes, policy shifts, and audit demands.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Composition</div>
+    <h2>How the Layers Interlock</h2>
+    <div class="divider"></div>
+    <p>Consider a single ETL job: read from <code style="color:#7dd3fc; font-family:'DM Mono',monospace; font-size:12px;">bronze.events</code>, transform, write to <code style="color:#7dd3fc; font-family:'DM Mono',monospace; font-size:12px;">silver.daily_events</code>. For this <em>one</em> action to succeed, every layer must align.</p>
+
+    <h3>The Seven-Layer Composition</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Every Action Touches Every Layer</div>
+      <div class="stack">
+        <div class="stack-layer sl-1">
+          <div class="stack-num">1</div>
+          <div class="stack-content">
+            <div class="stack-title">Identity</div>
+            <div class="stack-desc">SP exists at account level — exists / does not</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-2">
+          <div class="stack-num">2</div>
+          <div class="stack-content">
+            <div class="stack-title">Provisioning</div>
+            <div class="stack-desc">SP synced &amp; assigned to workspace — assigned / not</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-3">
+          <div class="stack-num">3</div>
+          <div class="stack-content">
+            <div class="stack-title">Authentication</div>
+            <div class="stack-desc">OAuth M2M token issued — valid / expired</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-4">
+          <div class="stack-num">4</div>
+          <div class="stack-content">
+            <div class="stack-title">Workspace Auth</div>
+            <div class="stack-desc">Entitlements + cluster/warehouse ACL — granted / not</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-5">
+          <div class="stack-num">5</div>
+          <div class="stack-content">
+            <div class="stack-title">Unity Catalog</div>
+            <div class="stack-desc">USE CATALOG → USE SCHEMA → SELECT/MODIFY — all chain</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-6">
+          <div class="stack-num">6</div>
+          <div class="stack-content">
+            <div class="stack-title">External Storage</div>
+            <div class="stack-desc">Ext location → storage cred → cloud IAM — all chain</div>
+          </div>
+        </div>
+        <div class="stack-layer sl-7">
+          <div class="stack-num">7</div>
+          <div class="stack-content">
+            <div class="stack-title">Auditing</div>
+            <div class="stack-desc">Every check above generates an audit log entry</div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 24px; font-family: 'DM Mono', monospace;">A failure at any layer fails the entire action — debugging means knowing which layer denied</p>
+    </div>
+
+    <h3>The Failure Mode Map</h3>
+    <p>Each layer has a recognizable failure signature. Knowing the map turns multi-hour debugging into minutes.</p>
+
+    <table>
+      <thead><tr><th>Layer</th><th>Failure Signature</th><th>Where to Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Identity</td><td>"User not found", "principal does not exist"</td><td>Account console</td></tr>
+        <tr><td>Provisioning</td><td>Wrong groups, deactivated despite SSO working</td><td>IdP / SCIM config</td></tr>
+        <tr><td>Authentication</td><td>401 Unauthorized, "invalid credentials"</td><td>The credential itself</td></tr>
+        <tr><td>Workspace Auth</td><td>"Workspace access denied", entitlement errors</td><td>Workspace settings</td></tr>
+        <tr><td>Unity Catalog</td><td>PERMISSION_DENIED with privilege named</td><td>GRANT statement</td></tr>
+        <tr><td>External Storage</td><td>"External location does not cover path", S3 denied</td><td>Ext location / cloud IAM</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — CI/CD Pattern</div>
+    <h2>The Reference Composition</h2>
+    <div class="divider"></div>
+    <p>CI/CD is the densest single example of the seven layers composing. A pipeline run authenticates, deploys code, registers tables, validates, promotes, and audits — all in minutes, with zero human intervention.</p>
+
+    <h3>The Five-Stage Composition</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">CI/CD Pipeline — Layer by Layer</div>
+      <div class="cicd-flow">
+        <div class="cicd-row">
+          <div class="cicd-stage">Identity</div>
+          <div class="cicd-box cicd-1">One SP per env per pipeline: <strong>sp-cicd-dev</strong>, <strong>sp-cicd-staging</strong>, <strong>sp-cicd-prod</strong> — never humans, never shared</div>
+        </div>
+        <div class="cicd-row">
+          <div class="cicd-stage">Auth</div>
+          <div class="cicd-box cicd-2">OAuth M2M only. Secret in CI secret manager (GH Actions / Key Vault). Federated creds preferred — no static secret.</div>
+        </div>
+        <div class="cicd-row">
+          <div class="cicd-stage">Workspace</div>
+          <div class="cicd-box cicd-3"><code style="font-size:11px;">workspace-access</code> + <code style="font-size:11px;">CAN_ATTACH_TO</code> on job clusters. <strong>No</strong> <code style="font-size:11px;">allow-cluster-create</code>.</div>
+        </div>
+        <div class="cicd-row">
+          <div class="cicd-stage">Data</div>
+          <div class="cicd-box cicd-4">Scoped UC grants per env: <code style="font-size:11px;">USE CATALOG</code>, <code style="font-size:11px;">CREATE TABLE</code>, <code style="font-size:11px;">MODIFY</code> on target schema. Zero access to other envs.</div>
+        </div>
+        <div class="cicd-row">
+          <div class="cicd-stage">Audit</div>
+          <div class="cicd-box cicd-5">Alerts on: failed auth, permission denials, unexpected source IPs, new GRANTs by pipeline SP.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box green">
+      <strong>The Blast-Radius Principle</strong>
+      One SP per pipeline-environment combination. A leaked dev SP credential cannot be used to deploy to production. Isolation is enforced by identity, not by hope.
+    </div>
+
+    <h3>Zero-Downtime Secret Rotation</h3>
+    <ul class="clean">
+      <li>Generate a new secret (old one stays valid)</li>
+      <li>Update the secret in the CI secret manager</li>
+      <li>Run a test pipeline to confirm new secret works</li>
+      <li>Revoke the old secret in Databricks</li>
+      <li>SP is never offline during rotation</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — Analyst Pattern</div>
+    <h2>The Stable, Group-Driven Model</h2>
+    <div class="divider"></div>
+    <p>Where CI/CD is high-frequency automation, data analysts represent the inverse: dozens or hundreds of users with similar, long-lived access needs. Per-user permission management is impossible at this scale — <strong>group-driven access is mandatory</strong>.</p>
+
+    <h3>The Access-Tier Group Model</h3>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👥</span> Tiered Groups, Not Individual Grants</div>
+      <ul class="clean">
+        <li><strong>analysts-readonly-gold</strong> — read access to gold-tier curated data</li>
+        <li><strong>analysts-readwrite-sandbox</strong> — read gold + read/write team sandbox</li>
+        <li><strong>analysts-finance</strong> — narrower scope to finance catalogs only</li>
+        <li><strong>analysts-ml-experiment</strong> — read gold + MLflow experiment registry rights</li>
+      </ul>
+      <p style="margin-top:10px; font-size:12px;">Each analyst joins one or more groups. <strong>Onboarding</strong> = add to group in IdP. <strong>Offboarding</strong> = remove. <strong>Internal moves</strong> = swap group membership. Zero direct grants to individuals.</p>
+    </div>
+
+    <h3>What Analysts Should NOT Have</h3>
+
+    <table>
+      <thead><tr><th>Permission</th><th>Why Withheld</th></tr></thead>
+      <tbody>
+        <tr><td><code style="font-size:11px;">allow-cluster-create</code></td><td>Cost surprises &amp; inconsistent perf — use shared warehouses</td></tr>
+        <tr><td>Bronze / raw data access</td><td>Unvalidated, ungoverned — risk of bad-data decisions</td></tr>
+        <tr><td><code style="font-size:11px;">MODIFY</code> on shared gold</td><td>Modifications go through engineering pipelines, with review</td></tr>
+        <tr><td><code style="font-size:11px;">MANAGE</code> on shared catalogs</td><td>Only data owners (separate group) grant access</td></tr>
+        <tr><td>Direct external location access</td><td>Should consume UC tables, not browse cloud storage</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box purple">
+      <strong>Consumption is a Read-Only Role</strong>
+      These restrictions aren't paternalism. Production analysis is a <em>consumption</em> role — read-only and scoped roles are easier to scale, audit, and compose with downstream systems.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — Admin Separation</div>
+    <h2>The Three-Role Model</h2>
+    <div class="divider"></div>
+    <p>Mature deployments separate platform administration into at least three roles, with different responsibilities, identities, and scopes.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Three Admin Tiers</div>
+      <div class="role-grid">
+        <div class="role-card rc-acct">
+          <div class="role-icon">👑</div>
+          <div class="role-name">Account Admin</div>
+          <div class="role-count">2–3 people</div>
+          <ul class="role-list">
+            <li>Workspace creation</li>
+            <li>Billing &amp; SSO config</li>
+            <li>Metastore management</li>
+            <li>Rare, high-impact</li>
+          </ul>
+        </div>
+        <div class="role-card rc-ws">
+          <div class="role-icon">🛠</div>
+          <div class="role-name">Workspace Admin</div>
+          <div class="role-count">per workspace</div>
+          <ul class="role-list">
+            <li>User assignments</li>
+            <li>Cluster policies</li>
+            <li>Feature config</li>
+            <li>Scoped to one workspace</li>
+          </ul>
+        </div>
+        <div class="role-card rc-meta">
+          <div class="role-icon">📚</div>
+          <div class="role-name">Metastore Admin</div>
+          <div class="role-count">optional, small</div>
+          <ul class="role-list">
+            <li>Catalog creation</li>
+            <li>External locations</li>
+            <li>Storage credentials</li>
+            <li>Data governance team</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>The Owner-Steward Pattern</h3>
+    <p>Beyond platform roles, every catalog and schema has an <em>owner</em>. Human ownership is brittle — when the human leaves, ownership orphans. The mature pattern transfers ownership of every shared object to a <strong>group</strong>.</p>
+
+    <div class="info-box green">
+      <strong>The Single Highest-Leverage Pattern</strong>
+      A group like <code>data-platform-stewards</code> owns production catalogs. When a steward leaves, group membership is updated; ownership is unaffected. Costs nothing to set up. Dramatically reduces friction of personnel changes.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — SP Hierarchy</div>
+    <h2>One SP Per Purpose</h2>
+    <div class="divider"></div>
+    <p>A common growing-deployment mistake: the "team service principal" — one shared SP for everything. This collapses audit trails, inflates blast radius, and complicates rotation. The mature pattern is <strong>one SP per purpose</strong>.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">SP Hierarchy by Purpose</div>
+      <div class="sp-tree">
+        <div class="sp-tree-item">
+          <span>🔧 sp-cicd-deploy-prod</span>
+          <span class="sp-tree-purpose">CI/CD pipeline (prod)</span>
+        </div>
+        <div class="sp-tree-item">
+          <span>🔧 sp-cicd-deploy-staging</span>
+          <span class="sp-tree-purpose">CI/CD pipeline (staging)</span>
+        </div>
+        <div class="sp-tree-item">
+          <span>📊 sp-customer360-prod</span>
+          <span class="sp-tree-purpose">Data product (silver)</span>
+        </div>
+        <div class="sp-tree-item">
+          <span>📈 sp-tableau-readonly</span>
+          <span class="sp-tree-purpose">External BI tool</span>
+        </div>
+        <div class="sp-tree-item">
+          <span>🤖 sp-ml-training</span>
+          <span class="sp-tree-purpose">ML training pipeline</span>
+        </div>
+        <div class="sp-tree-item">
+          <span>📱 sp-app-dashboard</span>
+          <span class="sp-tree-purpose">Databricks App</span>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 20px; font-family: 'DM Mono', monospace;">Each SP: own secret · own scoped grants · own audit identity · independently rotatable</p>
+    </div>
+
+    <h3>SP Ownership Through Groups</h3>
+    <ul class="clean">
+      <li><strong>Manager role</strong> on each SP held by responsible team group (e.g., <code>data-platform-team</code>)</li>
+      <li><strong>User role</strong> held by people who assign the SP as a job's "Run As"</li>
+      <li>No account admin needed for routine SP management — delegated administration scales</li>
+      <li>Quarterly review: is each SP still in use? Are permissions still right?</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Anti-Patterns</div>
+    <h2>What Not to Do</h2>
+    <div class="divider"></div>
+    <p>Each of these looks reasonable in isolation. Each compounds into security incidents at scale.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">The Anti-Pattern Catalog</div>
+      <div class="anti-grid">
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> PATs in Notebooks</div>
+          <div class="anti-desc">Tokens pasted into cells, .databrickscfg in Git, env vars in Dockerfiles. Most common credential leak.</div>
+          <div class="anti-fix">Pre-commit scans for dapi* + secret manager + OAuth M2M migration</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> ALL PRIVILEGES Grants</div>
+          <div class="anti-desc">The SQL equivalent of chmod 777. Every current and future privilege. Catastrophic blast radius.</div>
+          <div class="anti-fix">Explicit grants: SELECT for readers, MODIFY for writers, MANAGE for stewards</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> Human-Owned Prod Jobs</div>
+          <div class="anti-desc">Pipeline owned by alice@co.com. Alice leaves → audit says Alice, "Run As" gone, panic transfer.</div>
+          <div class="anti-fix">SP "Run As" pattern from day one + alerts to team distribution lists</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> Workspace-Local Groups</div>
+          <div class="anti-desc">Groups created at workspace level cannot be referenced in UC GRANT statements. Silent breakage.</div>
+          <div class="anti-fix">Migrate to account-level groups via account-level SCIM</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> The Single Admin SP</div>
+          <div class="anti-desc">One sp-admin or sp-platform with account admin + everything. One leak = total compromise.</div>
+          <div class="anti-fix">Split admin SPs by function: CI/CD, monitoring, IdP integration</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> Bucket-Root Locations</div>
+          <div class="anti-desc">External location at s3://my-bucket/ defeats path scoping. Tables registered anywhere in bucket.</div>
+          <div class="anti-fix">Path-scoped locations: s3://my-bucket/teams/data-eng/ etc.</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> Shared Storage Creds</div>
+          <div class="anti-desc">Multiple teams behind one credential and one location. Cannot revoke for one team only.</div>
+          <div class="anti-fix">One credential per access boundary, one location per logical path</div>
+        </div>
+
+        <div class="anti-card">
+          <div class="anti-title"><span>❌</span> Long-Lived PATs</div>
+          <div class="anti-desc">90-day PATs, infinite-lifetime PATs. Leaked credential remains valid for the full lifetime.</div>
+          <div class="anti-fix">OAuth M2M with 1-hour tokens + auto-refresh from secret manager</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Hardening</div>
+    <h2>The Layered Checklist</h2>
+    <div class="divider"></div>
+    <p>Hardening is verification across every layer. Each layer's items are independent of the others — drift in one doesn't excuse drift in another.</p>
+
+    <h3>Identity Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>SSO with unified login enabled at account level</div>
+      <div class="check-item"><div class="check-mark">✓</div>SCIM configured at account level (not workspace)</div>
+      <div class="check-item"><div class="check-mark">✓</div>All UC-referenced groups are account-level</div>
+      <div class="check-item"><div class="check-mark">✓</div>Account admin count ≤ 5, reviewed quarterly</div>
+      <div class="check-item"><div class="check-mark">✓</div>All prod jobs have SP "Run As" identity</div>
+      <div class="check-item"><div class="check-mark">✓</div>Emergency access ≤ 20, tested quarterly</div>
+    </div>
+
+    <h3>Authentication Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>OAuth U2M is the standard for human use</div>
+      <div class="check-item"><div class="check-mark">✓</div>OAuth M2M is the standard for automation</div>
+      <div class="check-item"><div class="check-mark">✓</div>All PATs have expiration dates set</div>
+      <div class="check-item"><div class="check-mark">✓</div>Stale-PAT alerts at 90+ days</div>
+      <div class="check-item"><div class="check-mark">✓</div>SP secrets stored in secret manager</div>
+      <div class="check-item"><div class="check-mark">✓</div>Federated creds replace static where possible</div>
+    </div>
+
+    <h3>Workspace Authorization Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>Entitlements granted to groups, not users</div>
+      <div class="check-item"><div class="check-mark">✓</div>Shared compute used wherever possible</div>
+      <div class="check-item"><div class="check-mark">✓</div>Workspace admin held by groups, not individuals</div>
+      <div class="check-item"><div class="check-mark">✓</div>Notebook ACLs reviewed for overly broad grants</div>
+    </div>
+
+    <h3>Data Authorization Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>No ALL PRIVILEGES grants on prod catalogs</div>
+      <div class="check-item"><div class="check-mark">✓</div>Catalog/schema ownership held by groups</div>
+      <div class="check-item"><div class="check-mark">✓</div>Sensitive schemas have documented patterns</div>
+      <div class="check-item"><div class="check-mark">✓</div>Row/column filters where grants insufficient</div>
+    </div>
+
+    <h3>External Storage Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>No bucket-root external locations</div>
+      <div class="check-item"><div class="check-mark">✓</div>One credential per access boundary</div>
+      <div class="check-item"><div class="check-mark">✓</div>Cloud IAM follows least privilege</div>
+      <div class="check-item"><div class="check-mark">✓</div>Storage creds owned by groups</div>
+    </div>
+
+    <h3>Auditing Layer</h3>
+    <div class="checklist-grid">
+      <div class="check-item"><div class="check-mark">✓</div>System tables enabled for the metastore</div>
+      <div class="check-item"><div class="check-mark">✓</div>Standing dashboards for key audit queries</div>
+      <div class="check-item"><div class="check-mark">✓</div>Real-time alerts on high-severity events</div>
+      <div class="check-item"><div class="check-mark">✓</div>Audit retention meets compliance needs</div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Review Process</div>
+    <h2>Quarterly Cadence &amp; Incident Loop</h2>
+    <div class="divider"></div>
+    <p>Hardening isn't a one-time event — it's a process. Two complementary loops keep the environment secure over time.</p>
+
+    <h3>The Quarterly Security Review</h3>
+    <ul class="clean">
+      <li><strong>Inventory</strong> — auto-generated snapshot from system tables</li>
+      <li><strong>Comparison</strong> — diff against the previous quarter</li>
+      <li><strong>Drift identification</strong> — where actual state diverges from intended</li>
+      <li><strong>Remediation prioritization</strong> — high-severity fixed now, low-severity scheduled</li>
+      <li><strong>Documentation update</strong> — baseline reflects approved changes</li>
+    </ul>
+
+    <h3>The Incident Response Loop</h3>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Five-Stage Incident Response</div>
+      <div class="loop">
+        <div class="loop-step">
+          <div class="loop-circle lp-c">🛑</div>
+          <div class="loop-name">Contain</div>
+          <div class="loop-desc">Revoke creds<br>Deactivate ID</div>
+        </div>
+        <div class="loop-step">
+          <div class="loop-circle lp-i">🔍</div>
+          <div class="loop-name">Investigate</div>
+          <div class="loop-desc">Audit logs<br>Scope &amp; timeline</div>
+        </div>
+        <div class="loop-step">
+          <div class="loop-circle lp-e">🧹</div>
+          <div class="loop-name">Eradicate</div>
+          <div class="loop-desc">Rotate creds<br>Revoke grants</div>
+        </div>
+        <div class="loop-step">
+          <div class="loop-circle lp-r">🔄</div>
+          <div class="loop-name">Recover</div>
+          <div class="loop-desc">Restore service<br>Re-issue creds</div>
+        </div>
+        <div class="loop-step">
+          <div class="loop-circle lp-p">📝</div>
+          <div class="loop-name">Postmortem</div>
+          <div class="loop-desc">Root cause<br>Update controls</div>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 24px; font-family: 'DM Mono', monospace;">Each incident → updated checklist → updated dashboards → resilient system</p>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Closed Loop</strong>
+      Goal isn't perfection — it's a closed loop where each incident makes the system more resilient. The postmortem feeds back into hardening, which prevents recurrence.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Production Bar</div>
+    <h2>The Readiness Checklist</h2>
+    <div class="divider"></div>
+    <p>Before a workspace handles production workloads, it should clear a defined readiness bar. This combines elements from every previous module into a single go/no-go decision.</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🏛</span> Identity &amp; Provisioning</div>
+      <p style="margin:0; font-size:13px;">Unified-login SSO. Account-level SCIM. Right-sized account admins. Tested emergency access. Account-level groups for UC.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🔑</span> Authentication</div>
+      <p style="margin:0; font-size:13px;">All prod automation on OAuth M2M. Secrets in a secret manager. SP per purpose with scoped permissions.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🛡</span> Workspace Authorization</div>
+      <p style="margin:0; font-size:13px;">Admin roles to groups. Least-privilege entitlements. Reviewed object ACLs.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📚</span> Data Authorization</div>
+      <p style="margin:0; font-size:13px;">Unity Catalog enabled. Group-owned catalogs/schemas. No ALL PRIVILEGES on prod data. Documented sensitive-data patterns.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">☁</span> External Storage</div>
+      <p style="margin:0; font-size:13px;">Path-scoped external locations. Cloud-layer least privilege on storage credentials. IAM reviewed.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> Auditing</div>
+      <p style="margin:0; font-size:13px;">System tables on. Standing dashboards. Real-time alerts on high-severity events.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📖</span> Operational Readiness</div>
+      <p style="margin:0; font-size:13px;">Documented auth posture. Runbooks for rotation, incident response, emergency access. Defined review cadence.</p>
+    </div>
+
+    <div class="info-box green">
+      <strong>Production Bar = Go/No-Go</strong>
+      A workspace not meeting this bar isn't necessarily insecure — but it shouldn't carry production workloads. The bar makes the line explicit, so production-readiness is verifiable, not assumed.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SUMMARY ═══ -->
+  <div class="summary-box">
+    <div class="summary-title">🎯 Module 8 — Key Takeaways</div>
+    <ul class="clean">
+      <li>Layers don't operate in isolation — every action composes all seven simultaneously</li>
+      <li>Each failure mode points to a specific layer; knowing the map accelerates debugging</li>
+      <li>CI/CD is the densest reference pattern — get it right and you've exercised every layer</li>
+      <li>Group-driven access scales; per-user grants do not</li>
+      <li>Three admin tiers (account / workspace / metastore) — sized small, separated by scope</li>
+      <li>One SP per purpose — never one shared "team SP"</li>
+      <li>Anti-patterns compound silently — the catalog above lists the most expensive ones</li>
+      <li>Hardening is a layered checklist; review is a quarterly process; incident response is a closed loop</li>
+      <li>Production readiness is a verifiable bar, not a feeling</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Curriculum Complete →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">From Layers to Systems: You're Ready for Production</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

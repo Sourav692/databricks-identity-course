@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5 — Unity Catalog: The Data Authorization Layer</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg2: #0f1520;
+    --bg3: #141c2e;
+    --card: #111827;
+    --border: #1e2d45;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #334155;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e17 0%, #0d1829 40%, #0e1f35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    color: #94a3b8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    margin-right: 8px;
+    margin-top: 20px;
+  }
+  .pill-blue { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .pill-cyan { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .pill-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .pill-green { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 32px 80px; }
+
+  /* ── SECTION ── */
+  .section { padding: 56px 0 24px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin: 32px 0 12px;
+  }
+  .divider {
+    width: 40px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 12px 0 24px;
+  }
+  p { color: #94a3b8; margin-bottom: 14px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon { font-size: 16px; }
+
+  /* ── BULLETS ── */
+  ul.clean { list-style: none; margin-bottom: 14px; }
+  ul.clean li {
+    color: #94a3b8;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 14px;
+  }
+  ul.clean li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 7px;
+  }
+
+  /* ── HIGHLIGHT BOXES ── */
+  .info-box {
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    border-left: 3px solid;
+    font-size: 14px;
+  }
+  .info-box.blue { background: rgba(59,130,246,0.06); border-color: var(--accent); color: #93c5fd; }
+  .info-box.orange { background: rgba(245,158,11,0.06); border-color: var(--orange); color: #fcd34d; }
+  .info-box.green { background: rgba(16,185,129,0.06); border-color: var(--green); color: #6ee7b7; }
+  .info-box.red { background: rgba(239,68,68,0.06); border-color: var(--red); color: #fca5a5; }
+  .info-box.purple { background: rgba(139,92,246,0.06); border-color: var(--accent3); color: #c4b5fd; }
+  .info-box strong { display: block; margin-bottom: 6px; font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── DIAGRAM BASE ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 24px;
+    margin: 28px 0;
+    overflow: hidden;
+  }
+  .diagram-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  /* ── DIAGRAM: Hierarchy tree ── */
+  .tree-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+  .tree-node {
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    margin-bottom: 4px;
+    min-width: 140px;
+    line-height: 1.4;
+  }
+  .tn-account { background: rgba(100,116,139,0.15); border: 1px solid rgba(100,116,139,0.3); color: #cbd5e1; }
+  .tn-meta    { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); color: #c4b5fd; }
+  .tn-cat     { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .tn-schema  { background: rgba(6,182,212,0.15); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .tn-leaf    { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; min-width: 100px; padding: 8px 12px; font-size: 10px; }
+  .tn-side    { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25); color: #fcd34d; min-width: 130px; padding: 8px 12px; font-size: 10px; }
+  .tree-vline {
+    width: 1px;
+    height: 16px;
+    background: var(--dim);
+  }
+  .tree-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .tree-side-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .tree-cap {
+    font-size: 9px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 18px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ── DIAGRAM: Three-level namespace ── */
+  .namespace {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    font-family: 'DM Mono', monospace;
+  }
+  .ns-block {
+    padding: 14px 18px;
+    border-radius: 0;
+    text-align: center;
+    border: 1px solid;
+    font-size: 13px;
+    min-width: 110px;
+  }
+  .ns-block:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+  .ns-block:last-child  { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+  .ns-block + .ns-block { border-left: none; }
+  .ns-cat    { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+  .ns-dot    { background: var(--bg2); border-color: var(--border); color: var(--muted); padding: 14px 10px; min-width: auto; }
+  .ns-schema { background: rgba(6,182,212,0.12); border-color: rgba(6,182,212,0.3); color: #67e8f9; }
+  .ns-table  { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+  .ns-lbl {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── DIAGRAM: Inheritance flow ── */
+  .inherit {
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .ih-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .ih-level {
+    flex: 0 0 160px;
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+  .ih-arrow-col {
+    flex: 0 0 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--accent2);
+    font-size: 14px;
+    padding: 10px 0;
+  }
+  .ih-arrow-col.empty { color: transparent; }
+  .ih-grant {
+    flex: 1;
+    padding: 10px 14px;
+    background: rgba(16,185,129,0.06);
+    border-left: 2px solid var(--green);
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: #6ee7b7;
+    font-family: 'DM Mono', monospace;
+  }
+  .ih-grant.no { background: rgba(100,116,139,0.06); border-color: var(--dim); color: var(--muted); }
+  .ih-cat { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+  .ih-sch { background: rgba(6,182,212,0.12); border: 1px solid rgba(6,182,212,0.3); color: #67e8f9; }
+  .ih-tbl { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .ih-spacer { width: 100%; height: 12px; }
+
+  /* ── DIAGRAM: Privilege matrix ── */
+  .priv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .priv-card {
+    border-radius: 10px;
+    padding: 18px 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+  }
+  .priv-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .priv-card.travel h4 { color: #fcd34d; }
+  .priv-card.data h4   { color: #6ee7b7; }
+  .priv-card.create h4 { color: #93c5fd; }
+  .priv-card ul { list-style: none; }
+  .priv-card li {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+  }
+  .priv-card li:last-child { border-bottom: none; }
+
+  /* ── DIAGRAM: Owner vs Manage ── */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .role-card {
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .role-icon { font-size: 24px; margin-bottom: 8px; }
+  .role-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .role-list {
+    list-style: none;
+    text-align: left;
+    font-size: 11px;
+  }
+  .role-list li {
+    padding: 4px 0;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .role-list li.y { color: var(--green); }
+  .role-list li.n { color: var(--red); }
+  .role-owner  { background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25); }
+  .role-manage { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); }
+  .role-user   { background: rgba(100,116,139,0.08); border: 1px solid rgba(100,116,139,0.25); }
+  .role-owner  .role-title { color: #c4b5fd; }
+  .role-manage .role-title { color: #93c5fd; }
+  .role-user   .role-title { color: #94a3b8; }
+
+  /* ── DIAGRAM: Effective privilege walk ── */
+  .walk {
+    max-width: 580px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .walk-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .walk-num-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 28px;
+  }
+  .walk-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #93c5fd;
+    flex-shrink: 0;
+  }
+  .walk-vline {
+    width: 1px;
+    flex-grow: 1;
+    min-height: 18px;
+    background: var(--border);
+    margin: 3px 0;
+  }
+  .walk-content {
+    padding: 0 0 18px 0;
+    flex: 1;
+  }
+  .walk-content h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .walk-content p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+    font-family: 'DM Mono', monospace;
+  }
+  .walk-grant { color: var(--green); }
+  .walk-deny  { color: var(--red); }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th {
+    background: var(--bg3);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.yes-td { color: var(--green); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.no-td  { color: var(--red);   font-family: 'DM Mono', monospace; font-size: 11px; }
+  td.partial-td { color: var(--orange); font-family: 'DM Mono', monospace; font-size: 11px; }
+  td code, td .code-inline {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: var(--bg3);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #93c5fd;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #080d16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    margin: 16px 0;
+    overflow-x: auto;
+    line-height: 1.8;
+    white-space: pre;
+  }
+  .code-block .c { color: #475569; font-style: italic; }
+  .code-block .k { color: #c4b5fd; }
+  .code-block .s { color: #86efac; }
+  .code-block .o { color: #67e8f9; }
+  .code-block .n { color: #fcd34d; }
+
+  /* ── CHECKPOINT ── */
+  .checkpoint {
+    background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 32px 0 0;
+  }
+  .checkpoint-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkpoint ul { list-style: none; }
+  .checkpoint ul li {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .checkpoint ul li:last-child { border-bottom: none; }
+  .checkpoint ul li::before { content: '?'; position: absolute; left: 0; color: var(--accent3); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* ── NAV BAR ── */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 28px 0 48px;
+  }
+  .toc-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .toc-item {
+    font-size: 12px;
+    color: #64748b;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .toc-item span { color: var(--accent); margin-right: 6px; }
+  .toc-item:hover { border-color: var(--accent); color: #93c5fd; background: rgba(59,130,246,0.05); }
+
+  hr.sep { border: none; border-top: 1px solid var(--border); margin: 48px 0; }
+
+  /* ── PATTERN CARD ── */
+  .pattern {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 18px 0;
+  }
+  .pattern h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pattern .pat-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    background: rgba(16,185,129,0.15);
+    color: #6ee7b7;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .pattern p { font-size: 13px; margin-bottom: 10px; }
+
+</style>
+<link rel="stylesheet" href="../assets/css/course.css">
+</head>
+<body>
+<a class="course-nav" href="../index.html">Syllabus</a>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Databricks Auth — Module 5</div>
+  <h1>Unity Catalog<br>The Data Authorization Layer</h1>
+  <p>How Databricks governs data and AI assets — a hierarchical, secure-by-default authorization model with SQL-based grants, privilege inheritance, and ownership semantics independent of the workspace.</p>
+  <div>
+    <span class="pill pill-blue">🏛 Metastore</span>
+    <span class="pill pill-cyan">🗂 Catalogs</span>
+    <span class="pill pill-purple">🔐 GRANT / REVOKE</span>
+    <span class="pill pill-green">👥 Ownership</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div style="padding-top: 40px;">
+    <div class="toc">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div class="toc-item"><span>01</span>Why a Data Layer</div>
+        <div class="toc-item"><span>02</span>Object Hierarchy</div>
+        <div class="toc-item"><span>03</span>Two Foundations</div>
+        <div class="toc-item"><span>04</span>Privilege Model</div>
+        <div class="toc-item"><span>05</span>Owner &amp; MANAGE</div>
+        <div class="toc-item"><span>06</span>Grant Lifecycle</div>
+        <div class="toc-item"><span>07</span>Inheritance Patterns</div>
+        <div class="toc-item"><span>08</span>Workspace Binding</div>
+        <div class="toc-item"><span>09</span>Object Subtleties</div>
+        <div class="toc-item"><span>10</span>Misconceptions</div>
+        <div class="toc-item"><span>11</span>Checkpoint</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SECTION 1 ═══ -->
+  <div class="section">
+    <div class="section-label">01 — Why a Data Layer</div>
+    <h2>Workspace Auth ≠ Data Auth</h2>
+    <div class="divider"></div>
+    <p>Modules 1–4 covered <em>who</em> principals are, <em>how</em> they authenticate, and <em>what</em> they can do at the workspace level. But none of that governs <strong>data</strong>.</p>
+    <p>Workspace ACLs answer "can this user run this notebook?" or "can this group attach to this cluster?". They do <strong>not</strong> answer the question that actually matters for governance: <strong>"can this principal read this table?"</strong></p>
+    <p>Unity Catalog is a separate authorization plane that answers exactly that question — with its own object hierarchy, its own SQL grant syntax, and its own ownership model. It lives at the account level, not in any single workspace.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Two Parallel Authorization Systems</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div style="background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.25); border-radius: 10px; padding: 18px;">
+          <div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #fcd34d; text-transform: uppercase; margin-bottom: 12px;">Workspace Auth (Module 4)</div>
+          <ul class="clean" style="margin: 0;">
+            <li>Notebooks, clusters, jobs</li>
+            <li>SQL warehouses, repos</li>
+            <li>Models, experiments</li>
+            <li>Per-workspace scope</li>
+          </ul>
+        </div>
+        <div style="background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.25); border-radius: 10px; padding: 18px;">
+          <div style="font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #93c5fd; text-transform: uppercase; margin-bottom: 12px;">Unity Catalog (Module 5)</div>
+          <ul class="clean" style="margin: 0;">
+            <li>Catalogs, schemas, tables</li>
+            <li>Volumes, functions, models</li>
+            <li>External locations, credentials</li>
+            <li>Account-wide scope</li>
+          </ul>
+        </div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">Both active simultaneously — both must align for end-to-end access</p>
+    </div>
+
+    <div class="info-box blue">
+      <strong>Key Mental Model</strong>
+      Workspace authorization controls workspace objects. Unity Catalog controls data. They are two parallel systems — a notebook permission does not grant table access, and a table grant does not require workspace ACLs.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 2 ═══ -->
+  <div class="section">
+    <div class="section-label">02 — Object Hierarchy</div>
+    <h2>The Securable Tree</h2>
+    <div class="divider"></div>
+    <p>Unity Catalog organizes everything it governs into a strict tree of <strong>securable objects</strong>. This tree is the foundation for every authorization rule that follows — privileges flow down the tree by inheritance.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Securable Object Hierarchy</div>
+      <div class="tree-wrap">
+
+        <div class="tree-node tn-account">📦 Account</div>
+        <div class="tree-vline"></div>
+        <div class="tree-node tn-meta">🏛 Metastore<br><span style="font-size:9px; color: var(--muted);">one per region</span></div>
+        <div class="tree-vline"></div>
+        <div class="tree-node tn-cat">🗂 Catalog<br><span style="font-size:9px; color: var(--muted);">env or domain</span></div>
+        <div class="tree-vline"></div>
+        <div class="tree-node tn-schema">📁 Schema (database)<br><span style="font-size:9px; color: var(--muted);">business area</span></div>
+        <div class="tree-vline"></div>
+
+        <div class="tree-row">
+          <div class="tree-node tn-leaf">📄 Table</div>
+          <div class="tree-node tn-leaf">👁 View</div>
+          <div class="tree-node tn-leaf">📦 Volume</div>
+          <div class="tree-node tn-leaf">⚙ Function</div>
+          <div class="tree-node tn-leaf">🤖 Model</div>
+        </div>
+
+        <div class="tree-side-row">
+          <div class="tree-node tn-side">🔑 Storage Credential</div>
+          <div class="tree-node tn-side">📍 External Location</div>
+          <div class="tree-node tn-side">🔌 Connection</div>
+        </div>
+
+        <div class="tree-cap">↑ data tier flows down via inheritance · side securables are admin-level (Module 6)</div>
+      </div>
+    </div>
+
+    <h3>The Three-Level Namespace</h3>
+    <p>Every table is addressed as <code class="code-inline">catalog.schema.table</code> — three segments, always. This replaces the legacy two-level <code class="code-inline">database.table</code> form and lets multiple environments coexist in the same workspace.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Three-Level Naming</div>
+      <div class="namespace">
+        <div class="ns-block ns-cat"><span class="ns-lbl">Catalog</span>prod_sales</div>
+        <div class="ns-block ns-dot">.</div>
+        <div class="ns-block ns-schema"><span class="ns-lbl">Schema</span>orders</div>
+        <div class="ns-block ns-dot">.</div>
+        <div class="ns-block ns-table"><span class="ns-lbl">Table</span>line_items</div>
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;"><code class="code-inline" style="color:#cbd5e1;">SELECT * FROM prod_sales.orders.line_items</code></p>
+    </div>
+
+    <h3>What Each Level Is For</h3>
+    <table>
+      <thead><tr><th>Level</th><th>Typical Use</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td>Metastore</td><td>One per cloud region</td><td>aws-us-east-1, azure-eastus</td></tr>
+        <tr><td>Catalog</td><td>Environment or major domain</td><td>dev, prod, sales, hr</td></tr>
+        <tr><td>Schema</td><td>Business area or pipeline stage</td><td>bronze, silver, gold, finance</td></tr>
+        <tr><td>Object</td><td>Individual data asset</td><td>transactions, customers, model_v2</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box purple">
+      <strong>Side Securables</strong>
+      Storage Credentials, External Locations, and Connections sit alongside the data tree. They are admin concerns covered in Module 6. End users almost never grant on them directly.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 3 ═══ -->
+  <div class="section">
+    <div class="section-label">03 — Two Foundations</div>
+    <h2>Secure by Default + Inheritance</h2>
+    <div class="divider"></div>
+    <p>Two principles drive the entire authorization model. Almost every "why doesn't this work?" question resolves to one of them.</p>
+
+    <h3>Principle 1: Secure by Default</h3>
+    <p>When you create a new catalog, schema, or table, <strong>no one has access except the owner</strong>. There is no implicit "read for everyone", no default role, no inherited permission from the workspace. Every grant is explicit.</p>
+
+    <div class="info-box green">
+      <strong>The Contract</strong>
+      Nothing is shared by accident. New tables in new schemas do not inherit hidden permissions. Designed access patterns become enforced access patterns.
+    </div>
+
+    <h3>Principle 2: Privilege Inheritance</h3>
+    <p>A grant at a higher level flows down to everything beneath. <code class="code-inline">SELECT</code> on a catalog covers every table in every schema. <code class="code-inline">MODIFY</code> on a schema covers every table in that schema. This is the lever that makes the model practical at scale.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">How a Single Grant Flows Down the Tree</div>
+      <div class="inherit">
+
+        <div class="ih-row">
+          <div class="ih-level ih-cat">🗂 prod (catalog)</div>
+          <div class="ih-arrow-col">⬇</div>
+          <div class="ih-grant">GRANT SELECT TO data-analysts</div>
+        </div>
+
+        <div class="ih-row">
+          <div class="ih-level ih-sch">📁 prod.gold</div>
+          <div class="ih-arrow-col">↓</div>
+          <div class="ih-grant">inherits SELECT</div>
+        </div>
+
+        <div class="ih-row">
+          <div class="ih-level ih-tbl">📄 sales</div>
+          <div class="ih-arrow-col">↓</div>
+          <div class="ih-grant">inherits SELECT</div>
+        </div>
+
+        <div class="ih-row">
+          <div class="ih-level ih-tbl">📄 customers</div>
+          <div class="ih-arrow-col">↓</div>
+          <div class="ih-grant">inherits SELECT</div>
+        </div>
+
+        <div class="ih-row">
+          <div class="ih-level ih-tbl" style="opacity:0.6;">📄 future_table</div>
+          <div class="ih-arrow-col">↓</div>
+          <div class="ih-grant">inherits SELECT</div>
+        </div>
+
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">One grant covers current AND future objects</p>
+    </div>
+
+    <div class="info-box orange">
+      <strong>The Inheritance Trade-off</strong>
+      Inheritance scales beautifully but leaks easily. <code class="code-inline" style="color:#fcd34d;">GRANT SELECT ON CATALOG prod TO data-analysts</code> means analysts can read every schema in prod — including HR or finance schemas added later. <strong>Grant at the lowest level that satisfies the access pattern.</strong>
+    </div>
+
+    <h3>Allow-List Only — No DENY</h3>
+    <p>Unity Catalog has no <code class="code-inline">DENY</code> statement. The model is allow-list only. To remove access, you revoke grants — and you must revoke at every level the grant was made. A REVOKE on a child does not undo a GRANT on a parent.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 4 ═══ -->
+  <div class="section">
+    <div class="section-label">04 — Privilege Model</div>
+    <h2>The Privileges Themselves</h2>
+    <div class="divider"></div>
+    <p>Unity Catalog has a defined set of privileges, grouped into three families: <strong>traversal</strong> privileges that let you "see" containers, <strong>data</strong> privileges that let you read or write, and <strong>creation</strong> privileges that let you make new objects.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Privilege Families</div>
+      <div class="priv-grid">
+        <div class="priv-card travel">
+          <h4>🚪 Traversal</h4>
+          <ul>
+            <li>USE CATALOG</li>
+            <li>USE SCHEMA</li>
+          </ul>
+          <p style="font-size:11px; color: var(--muted); margin-top: 10px; line-height:1.5;">Required to "enter" a container. Grants no data access by themselves.</p>
+        </div>
+        <div class="priv-card data">
+          <h4>📖 Data</h4>
+          <ul>
+            <li>SELECT</li>
+            <li>MODIFY</li>
+            <li>READ VOLUME</li>
+            <li>WRITE VOLUME</li>
+            <li>EXECUTE</li>
+          </ul>
+          <p style="font-size:11px; color: var(--muted); margin-top: 10px; line-height:1.5;">Read or write data, files, or run functions/models.</p>
+        </div>
+        <div class="priv-card create">
+          <h4>🛠 Creation</h4>
+          <ul>
+            <li>CREATE SCHEMA</li>
+            <li>CREATE TABLE</li>
+            <li>CREATE VIEW</li>
+            <li>CREATE VOLUME</li>
+            <li>CREATE FUNCTION</li>
+            <li>CREATE MODEL</li>
+          </ul>
+          <p style="font-size:11px; color: var(--muted); margin-top: 10px; line-height:1.5;">Build new objects inside a container.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>The Standard Three-Grant Pattern</h3>
+    <p>Forgetting traversal privileges is the single most common cause of "I can't see this table" errors. The standard pattern is three grants together:</p>
+
+    <div class="code-block"><span class="c">-- Standard read-only access pattern</span>
+<span class="k">GRANT</span> <span class="o">USE CATALOG</span> <span class="k">ON CATALOG</span> prod <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+<span class="k">GRANT</span> <span class="o">USE SCHEMA</span>  <span class="k">ON SCHEMA</span>  prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+<span class="k">GRANT</span> <span class="o">SELECT</span>      <span class="k">ON SCHEMA</span>  prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;</div>
+
+    <h3>Privilege Reference</h3>
+    <table>
+      <thead><tr><th>Privilege</th><th>Levels</th><th>Allows</th></tr></thead>
+      <tbody>
+        <tr><td><code class="code-inline">USE CATALOG</code></td><td>Catalog</td><td>Traverse the catalog</td></tr>
+        <tr><td><code class="code-inline">USE SCHEMA</code></td><td>Schema</td><td>Traverse the schema</td></tr>
+        <tr><td><code class="code-inline">SELECT</code></td><td>Cat / Sch / Table / View</td><td>Read data</td></tr>
+        <tr><td><code class="code-inline">MODIFY</code></td><td>Cat / Sch / Table</td><td>Write (insert / update / delete / merge)</td></tr>
+        <tr><td><code class="code-inline">READ VOLUME</code></td><td>Cat / Sch / Volume</td><td>Read files in volumes</td></tr>
+        <tr><td><code class="code-inline">WRITE VOLUME</code></td><td>Cat / Sch / Volume</td><td>Write files in volumes</td></tr>
+        <tr><td><code class="code-inline">EXECUTE</code></td><td>Cat / Sch / Function / Model</td><td>Run functions or models</td></tr>
+        <tr><td><code class="code-inline">CREATE TABLE</code></td><td>Cat / Sch</td><td>Create tables</td></tr>
+        <tr><td><code class="code-inline">MANAGE</code></td><td>Any securable</td><td>Grant/revoke without owning</td></tr>
+        <tr><td><code class="code-inline">ALL PRIVILEGES</code></td><td>Any securable</td><td>Everything that applies</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box red">
+      <strong>⚠ Avoid ALL PRIVILEGES in Production</strong>
+      It is shorthand for "every privilege that applies" — convenient but dangerous. Specific grants are auditable; ALL PRIVILEGES is a blank check. Reserve it for sandboxes or deliberate domain-owner groups, never for individuals.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 5 ═══ -->
+  <div class="section">
+    <div class="section-label">05 — Owner &amp; MANAGE</div>
+    <h2>Ownership Is Separate From Privileges</h2>
+    <div class="divider"></div>
+    <p>Privileges describe what a principal can do <em>with</em> an object. Ownership describes who <em>governs</em> the object. They are independent axes — owners get implicit privileges, but you can also delegate grant management without ownership using <code class="code-inline">MANAGE</code>.</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">Owner vs MANAGE vs Plain Grantee</div>
+      <div class="role-grid">
+        <div class="role-card role-owner">
+          <div class="role-icon">👑</div>
+          <div class="role-title">Owner</div>
+          <ul class="role-list">
+            <li class="y">✓ All privileges (implicit)</li>
+            <li class="y">✓ Grant / revoke</li>
+            <li class="y">✓ Drop / alter</li>
+            <li class="y">✓ Transfer ownership</li>
+          </ul>
+        </div>
+        <div class="role-card role-manage">
+          <div class="role-icon">🛡</div>
+          <div class="role-title">MANAGE</div>
+          <ul class="role-list">
+            <li class="n">✗ No implicit data access</li>
+            <li class="y">✓ Grant / revoke</li>
+            <li class="n">✗ Cannot drop / alter</li>
+            <li class="n">✗ Cannot transfer</li>
+          </ul>
+        </div>
+        <div class="role-card role-user">
+          <div class="role-icon">👤</div>
+          <div class="role-title">SELECT-only</div>
+          <ul class="role-list">
+            <li class="y">✓ Read data</li>
+            <li class="n">✗ Cannot grant</li>
+            <li class="n">✗ Cannot drop / alter</li>
+            <li class="n">✗ Cannot see other grants</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>Why Individual Ownership Is Risky</h3>
+    <p>The creator of an object is its initial owner. If that person leaves and is deactivated, the object is <strong>orphaned</strong> — the deactivated user is still technically the owner, but cannot act, and no one else has implicit owner powers. Recovery requires admin intervention.</p>
+
+    <div class="info-box green">
+      <strong>The Fix: Group Ownership</strong>
+      Transfer ownership to a group. Groups have no lifecycle — they survive personnel changes, and any member inherits owner powers. The pattern: <strong>individuals create, groups own</strong>.
+    </div>
+
+    <div class="code-block"><span class="c">-- After creation, transfer ownership to a group</span>
+<span class="k">ALTER CATALOG</span> prod_sales <span class="k">OWNER TO</span> <span class="n">`sales-data-stewards`</span>;
+<span class="k">ALTER SCHEMA</span>  prod_sales.gold <span class="k">OWNER TO</span> <span class="n">`sales-data-stewards`</span>;</div>
+
+    <h3>MANAGE — Delegated Stewardship</h3>
+    <p>Sometimes you want a team to handle access requests for a domain without giving them the ability to drop or alter the data. <code class="code-inline">MANAGE</code> is exactly that: grant/revoke privileges, but no implicit data access, no drop, no alter, no ownership transfer.</p>
+    <p>A typical production pattern: a small platform group <em>owns</em> the catalogs and schemas; per-domain stewards groups hold <code class="code-inline">MANAGE</code> on their domain so they can handle their own access requests without escalating to the platform team.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 6 ═══ -->
+  <div class="section">
+    <div class="section-label">06 — Grant Lifecycle</div>
+    <h2>GRANT, REVOKE, SHOW</h2>
+    <div class="divider"></div>
+    <p>The day-to-day SQL surface for managing privileges is small and predictable. A privilege is granted, optionally inspected, and eventually revoked.</p>
+
+    <h3>Granting</h3>
+    <div class="code-block"><span class="k">GRANT</span> <span class="o">SELECT</span> <span class="k">ON SCHEMA</span> prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+<span class="k">GRANT</span> <span class="o">MODIFY</span> <span class="k">ON TABLE</span> prod.silver.events <span class="k">TO</span> <span class="n">`etl-pipeline-sp`</span>;
+<span class="k">GRANT</span> <span class="o">USE CATALOG</span>, <span class="o">USE SCHEMA</span> <span class="k">ON CATALOG</span> prod <span class="k">TO</span> <span class="n">`data-platform`</span>;</div>
+    <p>Principal names go in backticks. Multiple privileges can be combined in one statement. For service principals, the display name is more readable than the Application ID.</p>
+
+    <h3>Revoking</h3>
+    <div class="code-block"><span class="k">REVOKE</span> <span class="o">SELECT</span> <span class="k">ON SCHEMA</span> prod.gold <span class="k">FROM</span> <span class="n">`data-analysts`</span>;</div>
+
+    <div class="info-box orange">
+      <strong>⚠ Revokes Don't Cascade</strong>
+      A REVOKE at one level does not undo a GRANT at a different level. If SELECT was granted on both the catalog and the schema, revoking the schema-level grant leaves the catalog-level grant in place — the principal still has access via inheritance.
+    </div>
+
+    <h3>Inspecting</h3>
+    <div class="code-block"><span class="c">-- All grants on a specific object</span>
+<span class="k">SHOW GRANTS</span> <span class="k">ON SCHEMA</span> prod.gold;
+
+<span class="c">-- All grants held by a principal across the metastore</span>
+<span class="k">SHOW GRANTS</span> <span class="n">`data-analysts`</span>;
+
+<span class="c">-- Programmatic inspection via system tables</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> system.information_schema.table_privileges
+<span class="k">WHERE</span> grantee = <span class="s">'data-analysts'</span>;</div>
+
+    <h3>The Effective Privilege Walk</h3>
+    <p>When a principal tries to read a table, Unity Catalog walks the tree to determine effective access:</p>
+
+    <div class="diagram-wrap">
+      <div class="diagram-title">How Effective Privilege Is Calculated</div>
+      <div class="walk">
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">1</div><div class="walk-vline"></div></div>
+          <div class="walk-content"><h4>Owner of the table?</h4><p class="walk-grant">→ all privileges, done</p></div>
+        </div>
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">2</div><div class="walk-vline"></div></div>
+          <div class="walk-content"><h4>In a group that owns the table?</h4><p class="walk-grant">→ all privileges, done</p></div>
+        </div>
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">3</div><div class="walk-vline"></div></div>
+          <div class="walk-content"><h4>Direct SELECT on the table?</h4><p class="walk-grant">→ granted</p></div>
+        </div>
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">4</div><div class="walk-vline"></div></div>
+          <div class="walk-content"><h4>SELECT inherited from schema?</h4><p class="walk-grant">→ granted</p></div>
+        </div>
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">5</div><div class="walk-vline"></div></div>
+          <div class="walk-content"><h4>SELECT inherited from catalog?</h4><p class="walk-grant">→ granted</p></div>
+        </div>
+
+        <div class="walk-step">
+          <div class="walk-num-col"><div class="walk-num">6</div></div>
+          <div class="walk-content"><h4>None of the above</h4><p class="walk-deny">→ denied</p></div>
+        </div>
+
+      </div>
+      <p style="text-align:center; font-size:11px; color: var(--muted); margin-top: 16px; font-family: 'DM Mono', monospace;">+ separately: USE CATALOG and USE SCHEMA must be present, or the table is invisible</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 7 ═══ -->
+  <div class="section">
+    <div class="section-label">07 — Inheritance Patterns</div>
+    <h2>Three Practical Patterns</h2>
+    <div class="divider"></div>
+    <p>The inheritance principle in action. Each pattern represents a real production access shape.</p>
+
+    <div class="pattern">
+      <h4><span class="pat-tag">PATTERN 1</span> Read-Only Analyst</h4>
+      <p>A team needs read-only access to all gold-layer tables in a domain — including future tables.</p>
+      <div class="code-block"><span class="k">GRANT</span> <span class="o">USE CATALOG</span> <span class="k">ON CATALOG</span> prod <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+<span class="k">GRANT</span> <span class="o">USE SCHEMA</span>  <span class="k">ON SCHEMA</span>  prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+<span class="k">GRANT</span> <span class="o">SELECT</span>      <span class="k">ON SCHEMA</span>  prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;</div>
+    </div>
+
+    <div class="pattern">
+      <h4><span class="pat-tag">PATTERN 2</span> Pipeline Writer</h4>
+      <p>A pipeline service principal reads silver, writes gold, and creates new gold tables as needed.</p>
+      <div class="code-block"><span class="k">GRANT</span> <span class="o">USE CATALOG</span> <span class="k">ON CATALOG</span> prod <span class="k">TO</span> <span class="n">`etl-pipeline-sp`</span>;
+
+<span class="k">GRANT</span> <span class="o">USE SCHEMA</span>, <span class="o">SELECT</span>
+  <span class="k">ON SCHEMA</span> prod.silver <span class="k">TO</span> <span class="n">`etl-pipeline-sp`</span>;
+
+<span class="k">GRANT</span> <span class="o">USE SCHEMA</span>, <span class="o">SELECT</span>, <span class="o">MODIFY</span>, <span class="o">CREATE TABLE</span>
+  <span class="k">ON SCHEMA</span> prod.gold <span class="k">TO</span> <span class="n">`etl-pipeline-sp`</span>;</div>
+      <p style="font-size:12px; color: var(--muted);">Notice the asymmetry — silver is read-only, gold is read-write with table creation.</p>
+    </div>
+
+    <div class="pattern">
+      <h4><span class="pat-tag">PATTERN 3</span> Sensitive-Data Carve-Out</h4>
+      <p>Analysts get read access to gold, except for one schema (PII) they should not see. Achieved via <strong>structural isolation</strong>, not revokes.</p>
+      <div class="code-block"><span class="c">-- Public gold: granted to analysts</span>
+<span class="k">GRANT</span> <span class="o">USE SCHEMA</span>, <span class="o">SELECT</span> <span class="k">ON SCHEMA</span> prod.gold <span class="k">TO</span> <span class="n">`data-analysts`</span>;
+
+<span class="c">-- Sensitive: SEPARATE schema, no grant to analysts</span>
+<span class="c">-- prod.gold_pii has no USE SCHEMA grant for analysts</span>
+<span class="c">-- → invisible to them, even though they have USE CATALOG</span></div>
+      <p style="font-size:12px; color: var(--muted);">Structural isolation beats revoke patterns. It is far easier to audit and harder to break.</p>
+    </div>
+
+    <h3>Inheritance Pitfalls</h3>
+    <ul class="clean">
+      <li>Catalog-level grants apply to <strong>future schemas</strong> too — be deliberate about who can read at the catalog scope</li>
+      <li>Inheritance is for GRANT, not DENY — there is no DENY statement in Unity Catalog</li>
+      <li>Views inherit privileges from <strong>the view itself</strong>, not the underlying tables — this is the basis for masking patterns</li>
+    </ul>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 8 ═══ -->
+  <div class="section">
+    <div class="section-label">08 — Workspace Binding</div>
+    <h2>Catalog-Workspace Isolation</h2>
+    <div class="divider"></div>
+    <p>By default, every workspace assigned to a metastore can <strong>see</strong> every catalog. Whether they can do anything with it depends on grants. For most cases this is correct — production data is governed by GRANTs, not by hiding catalogs.</p>
+    <p>For stronger isolation, you can <strong>bind</strong> a catalog to specific workspaces. A bound catalog is invisible to all other workspaces — even users with valid grants cannot see it from a non-bound workspace.</p>
+
+    <div class="code-block"><span class="k">ALTER CATALOG</span> prod_sales <span class="k">SET WORKSPACE BINDINGS</span> <span class="k">WITH READ_WRITE</span>
+  (<span class="s">'&lt;prod-workspace-id&gt;'</span>);</div>
+
+    <h3>When to Bind</h3>
+    <ul class="clean">
+      <li><strong>Production isolation</strong> — bind prod catalogs to prod workspaces only, so a developer who somehow obtained SELECT on prod cannot exercise it from dev</li>
+      <li><strong>Tenant separation</strong> — in multi-tenant deployments, bind each tenant's catalog to that tenant's workspace</li>
+      <li><strong>Defense in depth</strong> — adds a layer that does not depend on every grant being correct</li>
+    </ul>
+
+    <div class="info-box blue">
+      <strong>Binding Is Additive</strong>
+      Binding does not replace grants — it adds a structural layer on top. Both checks must pass: the catalog must be visible from the current workspace, AND the principal must have grants on the catalog.
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 9 ═══ -->
+  <div class="section">
+    <div class="section-label">09 — Object Subtleties</div>
+    <h2>Per-Object-Type Behavior</h2>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">👁</span> Views</div>
+      <p style="margin:0; font-size:13px;">Views run in two modes. <strong>Definer's view (default)</strong>: runs with the owner's privileges — grantee only needs SELECT on the view, not the underlying tables. <strong>Invoker's view (SECURITY INVOKER)</strong>: runs with the caller's privileges — grantee needs SELECT on view AND underlying tables. Definer's views are the basis for column masking and row filtering.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📦</span> Volumes</div>
+      <p style="margin:0; font-size:13px;">Governed file storage with their own privileges (READ VOLUME, WRITE VOLUME). Sit inside schemas like tables. Use case: model artifacts, configs, ML training files, ad-hoc CSVs that don't fit a table shape but need governance.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙</span> Functions &amp; Models</div>
+      <p style="margin:0; font-size:13px;">First-class securables governed via the EXECUTE privilege. Functions encapsulate shared business logic; registered models are runnable assets. Both can be selectively shared without exposing the underlying source.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📄</span> External vs Managed Tables</div>
+      <p style="margin:0; font-size:13px;">Same SELECT/MODIFY model. <strong>Managed</strong> tables live in metastore-controlled storage; dropping them deletes data. <strong>External</strong> tables point to a path you control; dropping them removes only metadata. Authorization is identical — the difference is operational, not security-related. (Module 6 covers external locations.)</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ═══════════════════════════════ SECTION 10 ═══ -->
+  <div class="section">
+    <div class="section-label">10 — Misconceptions</div>
+    <h2>Common Pitfalls</h2>
+    <div class="divider"></div>
+
+    <table>
+      <thead><tr><th>Belief</th><th>Reality</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>"GRANT SELECT on catalog = users can read all tables"</td>
+          <td>Only with USE CATALOG + USE SCHEMA also in place. Missing traversal is the #1 access bug.</td>
+        </tr>
+        <tr>
+          <td>"REVOKE undoes a GRANT"</td>
+          <td>Only at the same level. Parent-level grants still apply via inheritance.</td>
+        </tr>
+        <tr>
+          <td>"Owners show up in SHOW GRANTS"</td>
+          <td>They don't. Ownership is a separate property — surfaces in DESCRIBE EXTENDED, not in grant listings.</td>
+        </tr>
+        <tr>
+          <td>"Workspace ACLs and UC grants stack"</td>
+          <td>Independent systems. Notebook ACL ≠ table SELECT. Both must align for end-to-end access.</td>
+        </tr>
+        <tr>
+          <td>"Workspace-local groups work in UC if I grant carefully"</td>
+          <td>They don't work at all. GRANT to a workspace-local group fails. Only account-level groups are valid.</td>
+        </tr>
+        <tr>
+          <td>"ALL PRIVILEGES is fine on dev catalogs"</td>
+          <td>Dev habits migrate to prod. Use specific grants everywhere — the cost is negligible.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════ CHECKPOINT ═══ -->
+  <div class="checkpoint">
+    <div class="checkpoint-title">✅ Checkpoint — Module 5</div>
+    <ul>
+      <li>If you GRANT SELECT on a catalog, do all tables inside it become readable? What else is required?</li>
+      <li>What's the difference between the object owner and someone with the MANAGE privilege?</li>
+      <li>Why should you avoid granting ALL PRIVILEGES and prefer explicit grants?</li>
+      <li>An analyst has SELECT on a table but says "I can't see it." What three things would you check first?</li>
+      <li>A schema owner just left the company and was deactivated. What's broken, and how do you recover?</li>
+      <li>You revoked SELECT on a table from a group, but they can still read it. What happened?</li>
+      <li>How does workspace-catalog binding differ from a missing GRANT?</li>
+    </ul>
+  </div>
+
+  <div style="margin-top: 40px; padding: 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; text-align: center;">
+    <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Next →</span>
+    <span style="font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #94a3b8; margin-left: 10px;">Module 6: External Data Access — Storage Credentials &amp; External Locations</span>
+  </div>
+
+</div>
+<script src="../assets/js/course.js" defer></script>
+</body>
+</html>

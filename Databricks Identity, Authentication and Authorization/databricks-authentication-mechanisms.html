@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks Authentication Mechanisms</title>
+<style>
+  :root{
+    --bg:#0e1117;
+    --panel:#161b22;
+    --panel-2:#1c232d;
+    --border:#2b333d;
+    --text:#e6edf3;
+    --muted:#9aa7b4;
+    --accent:#ff5f46;       /* Databricks-ish orange/red */
+    --accent-2:#00a4ef;
+    --green:#3fb950;
+    --amber:#d29922;
+    --red:#f85149;
+    --radius:14px;
+    --shadow:0 6px 24px rgba(0,0,0,.35);
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1a2230 0,var(--bg) 55%);
+    color:var(--text);font-family:var(--sans);line-height:1.6;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:40px 22px 90px}
+  header.hero{
+    border:1px solid var(--border);border-radius:var(--radius);
+    background:linear-gradient(135deg,#1b2530,#12171e);
+    padding:34px 30px;box-shadow:var(--shadow);position:relative;overflow:hidden
+  }
+  header.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;
+    background:radial-gradient(circle,rgba(255,95,70,.35),transparent 70%);filter:blur(10px)}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:10px}
+  h1{margin:0 0 8px;font-size:2.05rem;line-height:1.15}
+  .sub{color:var(--muted);font-size:1.02rem;max-width:760px}
+  .badge{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--border);
+    border-radius:999px;padding:3px 10px;margin-top:14px}
+  h2{font-size:1.5rem;margin:46px 0 6px;display:flex;align-items:center;gap:10px}
+  h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  h3{font-size:1.12rem;margin:22px 0 6px}
+  p{color:#d7e0e8}
+  .lead{color:var(--muted)}
+  section{scroll-margin-top:20px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px 22px;margin-top:16px;box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .pillar{border-left:4px solid var(--accent-2)}
+  .pillar.b{border-left-color:var(--accent)}
+  .analogy{background:var(--panel-2);border:1px dashed var(--border);border-radius:10px;
+    padding:12px 16px;color:var(--muted);font-style:italic;margin:14px 0}
+  code,kbd{font-family:var(--mono);font-size:.86em}
+  code.inline{background:#0c1117;border:1px solid var(--border);border-radius:6px;padding:1px 6px;color:#ffd3c9}
+  pre{background:#0a0e14;border:1px solid var(--border);border-radius:10px;padding:14px 16px;
+    overflow:auto;font-family:var(--mono);font-size:.82rem;color:#cfe3f2}
+  pre .cm{color:#6e7d8c}
+  pre .ky{color:#ff9c84}
+  /* nav */
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  nav.toc a{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--border);
+    border-radius:999px;padding:5px 12px;transition:.15s}
+  nav.toc a:hover{color:var(--text);border-color:var(--accent);background:rgba(255,95,70,.08)}
+  /* tabs / family toggle */
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;letter-spacing:.03em}
+  .tag.acct{background:rgba(0,164,239,.15);color:#7fd3ff;border:1px solid rgba(0,164,239,.4)}
+  .tag.ws{background:rgba(63,185,80,.13);color:#86e29a;border:1px solid rgba(63,185,80,.4)}
+  .tag.rec{background:rgba(255,95,70,.15);color:#ffb09f;border:1px solid rgba(255,95,70,.45)}
+  .tag.legacy{background:rgba(210,153,34,.15);color:#f0c674;border:1px solid rgba(210,153,34,.4)}
+  /* interactive decision tree */
+  .tree{margin-top:8px}
+  .q{font-weight:600;margin-bottom:12px}
+  .opts{display:flex;flex-wrap:wrap;gap:12px}
+  .opt{flex:1 1 200px;cursor:pointer;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:12px;padding:16px;transition:.15s;text-align:left;color:var(--text);font-size:.95rem}
+  .opt:hover{border-color:var(--accent-2);transform:translateY(-2px)}
+  .opt b{display:block;margin-bottom:4px;font-size:1rem}
+  .opt small{color:var(--muted)}
+  .answer{margin-top:16px;border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;
+    display:none;animation:fade .25s ease}
+  .answer.show{display:block}
+  .answer .hd{padding:12px 16px;background:linear-gradient(90deg,rgba(255,95,70,.18),transparent);
+    border-bottom:1px solid var(--border);font-weight:700}
+  .answer .bd{padding:14px 16px}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .back{margin-top:10px;font-size:13px;color:var(--accent-2);cursor:pointer;display:inline-block}
+  .back:hover{text-decoration:underline}
+  /* accordions */
+  .acc{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:12px;background:var(--panel)}
+  .acc summary{cursor:pointer;list-style:none;padding:15px 18px;display:flex;align-items:center;
+    justify-content:space-between;gap:10px;font-weight:600}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary:hover{background:var(--panel-2)}
+  .acc .chev{transition:.2s;color:var(--muted)}
+  .acc[open] .chev{transform:rotate(90deg)}
+  .acc .body{padding:4px 18px 18px;border-top:1px solid var(--border)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  /* handshake stepper */
+  .flowtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .ftab{cursor:pointer;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);
+    border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:600;transition:.15s;font-family:var(--sans)}
+  .ftab:hover{color:var(--text);border-color:var(--accent-2)}
+  .ftab.active{background:var(--accent);color:#1b1b1b;border-color:var(--accent)}
+  .flowdesc{margin:2px 0 14px;font-size:.92rem}
+  .step-wrap{margin-top:10px}
+  .stage{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-bottom:14px}
+  .actor{flex:1 1 120px;text-align:center;font-size:12.5px;color:var(--muted);
+    border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--panel-2)}
+  .stepbox{background:#0a0e14;border:1px solid var(--border);border-radius:12px;padding:18px 18px;min-height:128px}
+  .stepnum{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#1b1b1b;font-weight:800;font-size:14px;margin-right:8px}
+  .stepttl{font-weight:700;font-size:1.05rem}
+  .steparrow{font-family:var(--mono);color:var(--accent-2);font-size:.85rem;margin:8px 0}
+  .controls{display:flex;align-items:center;gap:10px;margin-top:12px}
+  button.ctrl{background:var(--accent);color:#1b1b1b;border:none;border-radius:9px;padding:9px 16px;
+    font-weight:700;cursor:pointer;font-size:.9rem}
+  button.ctrl.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  button.ctrl:disabled{opacity:.4;cursor:not-allowed}
+  .progress{display:flex;gap:6px;margin-left:auto}
+  .pdot{width:9px;height:9px;border-radius:50%;background:var(--border)}
+  .pdot.on{background:var(--accent)}
+  /* table */
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  /* gotchas */
+  .gotcha{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .gotcha:last-child{border-bottom:none}
+  .gotcha .ic{flex:0 0 26px;height:26px;border-radius:50%;background:rgba(248,81,73,.15);
+    color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .gotcha b{color:#ffd3c9}
+  .note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent-2);padding-left:12px;margin:12px 0}
+  footer{margin-top:50px;border-top:1px solid var(--border);padding-top:20px;color:var(--muted);font-size:.85rem}
+  footer a{color:var(--accent-2);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .src-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:8px}
+  @media(max-width:680px){.src-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">Databricks IAM &middot; Pillar 2 of 3</span>
+    <h1>Authentication Mechanisms in Databricks</h1>
+    <p class="sub">Authentication is <strong>proving who you are</strong>. (Authorization &mdash; what you're then allowed to do &mdash; is a separate pillar.) This page walks through every way Databricks lets a human or a machine prove its identity, and when to use each.</p>
+    <span class="badge">Grounded in official docs.databricks.com (AWS) &middot; verified June 2026 &middot; cloud differences flagged</span>
+    <nav class="toc">
+      <a href="#picture">Big picture</a>
+      <a href="#chooser">Which method?</a>
+      <a href="#human">Human login (SSO + MFA)</a>
+      <a href="#machine">Programmatic auth</a>
+      <a href="#handshake">OAuth M2M handshake</a>
+      <a href="#table">Comparison table</a>
+      <a href="#gotchas">Gotchas</a>
+    </nav>
+  </header>
+
+  <!-- BIG PICTURE -->
+  <section id="picture">
+    <h2><span class="dot"></span>The big picture: two questions first</h2>
+    <p class="lead">Before any mechanism makes sense, separate two questions that people constantly conflate.</p>
+    <div class="grid2">
+      <div class="card pillar">
+        <h3>1. Who is logging in?</h3>
+        <p><strong>User account</strong> &mdash; a human, for interactive work.<br>
+        <strong>Service principal</strong> &mdash; a non-human identity (app, script, job, CI/CD). A "robot user."</p>
+        <div class="analogy">A service principal is the building's keycard issued to a robot, not a person.</div>
+      </div>
+      <div class="card pillar b">
+        <h3>2. What are they logging into?</h3>
+        <p><span class="tag acct">ACCOUNT LEVEL</span> the account console &amp; account APIs (<code class="inline">accounts.cloud.databricks.com</code>). Identities, SSO and billing live here.<br><br>
+        <span class="tag ws">WORKSPACE LEVEL</span> one workspace UI &amp; its APIs (<code class="inline">&lt;workspace&gt;.cloud.databricks.com</code>).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Two families of authentication</h3>
+      <p>Every mechanism falls into one of these. Mixing them up is the <em>#1</em> source of confusion.</p>
+      <div class="grid2">
+        <div>
+          <p><strong>👤 Human UI login</strong> &rarr; <strong>SSO (SAML / OIDC) + MFA</strong>.<br>
+          <span class="lead">How a person reaches the browser console.</span></p>
+        </div>
+        <div>
+          <p><strong>⚙️ Programmatic / token-based</strong> &rarr; <strong>OAuth &amp; PATs</strong>.<br>
+          <span class="lead">How the CLI, SDKs, Terraform, JDBC/ODBC and REST APIs prove identity.</span></p>
+        </div>
+      </div>
+      <div class="analogy">Authentication is showing your passport. SSO is the passport you flash at the front desk; an OAuth token is the wristband a tool wears so it doesn't have to show the passport every minute.</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE CHOOSER -->
+  <section id="chooser">
+    <h2><span class="dot"></span>Interactive: which method should I use?</h2>
+    <p class="lead">Click through the decision tree. It mirrors the order Databricks recommends.</p>
+    <div class="card tree">
+      <div id="q1">
+        <div class="q">What are you authenticating?</div>
+        <div class="opts">
+          <button class="opt" onclick="pick('human')"><b>👤 A human in a browser</b><small>Logging into the console or a workspace UI</small></button>
+          <button class="opt" onclick="pick('tool-human')"><b>💻 A human using a tool</b><small>CLI, SDK, JDBC/ODBC from a laptop</small></button>
+          <button class="opt" onclick="pick('machine')"><b>⚙️ A machine / automation</b><small>Jobs, CI/CD, scripts, no human present</small></button>
+        </div>
+      </div>
+
+      <div class="answer" id="a-human">
+        <div class="hd">👤 Human in a browser &rarr; <span class="tag acct">ACCOUNT</span> Single Sign-On + MFA</div>
+        <div class="bd">
+          <p>Use <strong>SSO</strong> via SAML 2.0 or OIDC through your IdP (Okta, Entra ID, etc.). With <strong>unified login</strong> the same SSO config covers the console and all workspaces. Enforce <strong>MFA in your IdP</strong>.</p>
+          <p class="lead">Prerequisite: the user must already exist (synced via SCIM / automatic identity management, or created via JIT on first login).</p>
+          <span class="back" onclick="reset()">&larr; start over</span>
+        </div>
+      </div>
+
+      <div class="answer" id="a-tool-human">
+        <div class="hd">💻 Human using a tool &rarr; <span class="tag rec">RECOMMENDED</span> OAuth U2M</div>
+        <div class="bd">
+          <p>Use <strong>OAuth U2M (user-to-machine)</strong>: you log in once in the browser, and the CLI/SDK manages short-lived tokens (expire in under an hour) for you. No long-lived secret on disk.</p>
+          <pre><span class="cm"># one-time interactive login</span>
+databricks auth login --host https://&lt;workspace&gt;.cloud.databricks.com</pre>
+          <p class="lead">Avoid a PAT here unless a tool only accepts a raw token.</p>
+          <span class="back" onclick="reset()">&larr; start over</span>
+        </div>
+      </div>
+
+      <div class="answer" id="a-machine">
+        <div class="hd">⚙️ Machine / automation &rarr; federation first, then OAuth M2M</div>
+        <div class="bd">
+          <p><strong>Best:</strong> <span class="tag rec">RECOMMENDED</span> <strong>OAuth token federation</strong> &mdash; exchange a JWT your CI/CD runtime or IdP already issues for a Databricks token. <em>No Databricks secret to store or rotate.</em></p>
+          <p><strong>If federation isn't available:</strong> <strong>OAuth M2M</strong> &mdash; a service principal authenticates with a client ID + OAuth secret to get a ~1-hour token.</p>
+          <p><strong>Last resort / legacy:</strong> <span class="tag legacy">LEGACY</span> a Personal Access Token.</p>
+          <span class="back" onclick="reset()">&larr; start over</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUMAN LOGIN -->
+  <section id="human">
+    <h2><span class="dot"></span>Family 1 &mdash; Human login to the UI <span class="tag acct">ACCOUNT LEVEL</span></h2>
+
+    <details class="acc" open>
+      <summary>Single Sign-On (SSO) <span class="chev">›</span></summary>
+      <div class="body">
+        <p><strong>Plain version:</strong> instead of a Databricks-specific password, you log in through your company's identity provider, which vouches for you.</p>
+        <ul>
+          <li><strong>Protocols:</strong> SAML 2.0 <em>or</em> OpenID Connect (OIDC). Your IdP needs at least one.</li>
+          <li><strong>Unified login (modern default):</strong> one SSO config covers the account console <em>and</em> all workspaces. Accounts created after <strong>June 21, 2023</strong>, or that hadn't configured SSO before <strong>Dec 12, 2024</strong>, have it on and it <em>cannot be disabled</em>.</li>
+          <li><strong>Emergency access:</strong> once SSO is on, everyone (incl. admins) must use it &mdash; so configure emergency access for up to <strong>20 users</strong> (password + security key) to avoid lockout.</li>
+        </ul>
+        <p><strong>Configure it (account admin):</strong> Account console &rarr; <kbd>Settings</kbd> &rarr; <kbd>Security</kbd> &rarr; <kbd>Single sign-on</kbd> &rarr; enter IdP settings &rarr; <kbd>Test SSO</kbd> &rarr; <kbd>Enable SSO</kbd>.</p>
+        <div class="note"><strong>Cloud difference:</strong> On <strong>Azure Databricks</strong>, identity is backed by <strong>Microsoft Entra ID</strong> natively &mdash; Entra <em>is</em> the IdP, so you don't wire up SAML/OIDC the same way. The flow above is the AWS/GCP pattern.</div>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Multi-Factor Authentication (MFA) <span class="chev">›</span></summary>
+      <div class="body">
+        <ul>
+          <li>If you use <strong>SSO</strong>, do MFA <strong>in your IdP</strong> (where you already enforce policy). Databricks-native MFA can only be enabled when SSO is <em>not</em> configured.</li>
+          <li>Native MFA lives at Account console &rarr; <kbd>Security</kbd> &rarr; <kbd>Authentication</kbd>, with three modes: <strong>Recommended</strong> (default), <strong>Required</strong>, <strong>Disabled</strong>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Provisioning identities (the prerequisite) <span class="chev">›</span></summary>
+      <div class="body">
+        <p>SSO proves <em>who</em> you are, but the user/group must <strong>exist</strong> in Databricks first:</p>
+        <ul>
+          <li><strong>Automatic identity management</strong> (newest, recommended) or <strong>SCIM provisioning</strong> &mdash; sync users/groups from your IdP.</li>
+          <li><strong>Just-in-time (JIT) provisioning</strong> &mdash; create the account on first successful SSO login.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- MACHINE -->
+  <section id="machine">
+    <h2><span class="dot"></span>Family 2 &mdash; Programmatic auth (OAuth &amp; tokens)</h2>
+    <p class="lead">How tools authenticate. Databricks wraps these in <strong>unified authentication</strong> (standard env vars + a <code class="inline">.databrickscfg</code> profile) so you configure credentials once. Listed below in Databricks' <strong>recommended order</strong>.</p>
+
+    <details class="acc" open>
+      <summary>1. OAuth token federation &nbsp;<span class="tag rec">MOST RECOMMENDED</span> <span class="chev">›</span></summary>
+      <div class="body">
+        <p><strong>Idea:</strong> your IdP or CI/CD runtime already issues a trusted JWT. Federation <strong>exchanges that JWT for a Databricks OAuth token</strong> &mdash; you never create or rotate a Databricks secret.</p>
+        <div class="meta"><span class="tag acct">ACCOUNT</span><span class="tag ws">WORKSPACE</span></div>
+        <p><strong>Two flavors:</strong></p>
+        <ul>
+          <li><strong>Account-wide token federation</strong> &mdash; all users/SPs use IdP tokens; usually paired with SCIM.</li>
+          <li><strong>Workload identity federation</strong> &mdash; automated workloads (e.g. GitHub Actions) authenticate as a service principal with <em>no stored secret</em>.</li>
+        </ul>
+        <p><strong>Best for:</strong> CI/CD and automation where storing secrets is a liability.</p>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>2. OAuth M2M (machine-to-machine) &mdash; service principals <span class="chev">›</span></summary>
+      <div class="body">
+        <p><strong>Idea:</strong> a service principal authenticates with a <strong>client ID + OAuth secret</strong> (the OAuth 2.0 <em>client-credentials</em> flow) to get a short-lived token.</p>
+        <div class="meta"><span class="tag acct">ACCOUNT</span><span class="tag ws">WORKSPACE</span></div>
+        <ul>
+          <li><strong>Token lifetime:</strong> each access token is valid <strong>~1 hour</strong>; tooling auto-refreshes.</li>
+          <li><strong>Scope:</strong> mint at the <strong>account level</strong> to call account + workspace APIs, or <strong>workspace level</strong> for a single workspace.</li>
+          <li><strong>Setup:</strong> create a service principal &rarr; generate an <strong>OAuth secret</strong> &rarr; supply client ID + secret.</li>
+        </ul>
+        <pre><span class="cm"># .databrickscfg profile for OAuth M2M (service principal)</span>
+[my-sp]
+<span class="ky">host</span>          = https://&lt;workspace&gt;.cloud.databricks.com
+<span class="ky">client_id</span>     = &lt;service-principal-client-id&gt;
+<span class="ky">client_secret</span> = &lt;oauth-secret&gt;</pre>
+        <p>See the step-through of this exact handshake below. &darr;</p>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>3. OAuth U2M (user-to-machine) &mdash; humans using tools <span class="chev">›</span></summary>
+      <div class="body">
+        <p><strong>Idea:</strong> you authenticate <strong>interactively in your browser</strong>; the CLI/SDK manages short-lived tokens for you.</p>
+        <div class="meta"><span class="tag ws">WORKSPACE</span><span class="tag acct">ACCOUNT</span></div>
+        <ul>
+          <li><strong>Token lifetime:</strong> tokens expire in <strong>under an hour</strong> &mdash; far safer than a long-lived PAT if leaked.</li>
+          <li><strong>Best for:</strong> a developer running the CLI or an SDK from a laptop.</li>
+        </ul>
+        <pre>databricks auth login --host https://&lt;workspace&gt;.cloud.databricks.com</pre>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>4. Personal Access Token (PAT) &nbsp;<span class="tag legacy">LEGACY</span> <span class="chev">›</span></summary>
+      <div class="body">
+        <p><strong>Idea:</strong> a long-lived string you paste into tools. Workspace-level only.</p>
+        <div class="meta"><span class="tag ws">WORKSPACE</span></div>
+        <ul>
+          <li><strong>Why avoid:</strong> long-lived = high blast radius if leaked, and you rotate it manually.</li>
+          <li><strong>Still fine for:</strong> quick tests, or tools that only accept a raw token.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- HANDSHAKE STEPPER -->
+  <section id="handshake">
+    <h2><span class="dot"></span>Interactive: step through each authentication flow</h2>
+    <p class="lead">Pick a flow, then walk through it step by step. Each one mirrors how Databricks describes it in the docs.</p>
+    <div class="card step-wrap">
+      <div class="flowtabs" id="flowtabs">
+        <button class="ftab" data-flow="sso" onclick="setFlow('sso')">👤 SSO login (SAML/OIDC)</button>
+        <button class="ftab" data-flow="u2m" onclick="setFlow('u2m')">💻 OAuth U2M</button>
+        <button class="ftab" data-flow="m2m" onclick="setFlow('m2m')">⚙️ OAuth M2M</button>
+        <button class="ftab" data-flow="fed" onclick="setFlow('fed')">🔁 Token federation</button>
+      </div>
+
+      <p class="flowdesc lead" id="flowdesc"></p>
+
+      <div class="stage" id="stage"><!-- actors, filled by JS --></div>
+
+      <div class="stepbox" id="stepbox"><!-- step, filled by JS --></div>
+
+      <div class="controls">
+        <button class="ctrl ghost" id="prev" onclick="step(-1)">‹ Prev</button>
+        <button class="ctrl" id="next" onclick="step(1)">Next ›</button>
+        <div class="progress" id="prog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section id="table">
+    <h2><span class="dot"></span>Comparison at a glance</h2>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Identity</th><th>Level</th><th>Token life</th><th>Stored secret?</th><th>Best for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>SSO (SAML/OIDC)</strong></td><td>User (human)</td><td>Account (+ workspaces via unified login)</td><td>Session</td><td>No (IdP-managed)</td><td>UI login</td></tr>
+          <tr><td><strong>OAuth token federation</strong> <span class="tag rec">REC</span></td><td>User or SP</td><td>Account or workspace</td><td>Short-lived</td><td><strong>None</strong> (exchanges JWT)</td><td>CI/CD, automation</td></tr>
+          <tr><td><strong>OAuth M2M</strong></td><td>Service principal</td><td>Account or workspace</td><td>~1 hour</td><td>Yes (client secret)</td><td>Jobs, automation</td></tr>
+          <tr><td><strong>OAuth U2M</strong></td><td>User</td><td>Workspace / account</td><td>&lt; 1 hour</td><td>No (browser flow)</td><td>Devs using CLI/SDK</td></tr>
+          <tr><td><strong>PAT</strong> <span class="tag legacy">LEGACY</span></td><td>User or SP</td><td>Workspace</td><td>Long-lived (you set)</td><td>Yes (the token)</td><td>Legacy / quick tests</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- GOTCHAS -->
+  <section id="gotchas">
+    <h2><span class="dot"></span>Common mistakes &amp; gotchas</h2>
+    <div class="card">
+      <div class="gotcha"><div class="ic">!</div><div><b>Account vs. workspace admin.</b> SSO, MFA and identity provisioning are <strong>account-level</strong> (account admin) &mdash; not in workspace admin settings.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>"SSO secures my API calls too."</b> No. SSO is for <em>UI login</em>. CLI/SDK/REST calls still need OAuth or a PAT &mdash; a different family entirely.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>Treating a PAT as the default.</b> It's now the <em>fallback</em>. Prefer OAuth U2M (humans) and federation / M2M (machines).</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>Account-token vs workspace-token scope.</b> A workspace-level OAuth token <em>cannot</em> call account APIs. Mint at the account level if you need both.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>Forgetting the identity must exist.</b> SSO authenticates, but the user/SP must already be provisioned (SCIM / automatic identity management / JIT) or login fails.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>MFA + SSO double-config.</b> If SSO is on, enforce MFA in your IdP &mdash; native Databricks MFA is only for the no-SSO case.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>Lockout risk.</b> Once unified-login SSO is enabled, everyone uses it &mdash; set up emergency access <em>before</em> enabling.</div></div>
+      <div class="gotcha"><div class="ic">!</div><div><b>Cloud assumptions.</b> Azure uses Entra ID natively (managed identities, Entra SPs); AWS/GCP use SAML/OIDC SSO config. Don't copy an Azure flow onto AWS.</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Sources &mdash; official Databricks documentation (AWS), verified June 2026:</strong>
+    <div class="src-list">
+      <a href="https://docs.databricks.com/aws/en/dev-tools/auth/" target="_blank">Authorize access to Databricks resources</a>
+      <a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation" target="_blank">OAuth token federation</a>
+      <a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m" target="_blank">OAuth M2M (service principals)</a>
+      <a href="https://docs.databricks.com/aws/en/dev-tools/auth/oauth-u2m" target="_blank">OAuth U2M (users)</a>
+      <a href="https://docs.databricks.com/aws/en/security/auth/single-sign-on/" target="_blank">Configure SSO in Databricks</a>
+      <a href="https://docs.databricks.com/aws/en/security/auth/mfa" target="_blank">Configure multi-factor authentication</a>
+    </div>
+    <p style="margin-top:14px">Databricks IAM course &middot; Pillar 2: Authentication. IAM features change frequently &mdash; reconfirm version-sensitive details (privilege names, UI paths) against the linked docs before acting.</p>
+  </footer>
+
+</div>
+
+<script>
+  // ---- decision tree ----
+  function pick(which){
+    document.getElementById('q1').style.display='none';
+    document.querySelectorAll('.answer').forEach(function(a){a.classList.remove('show')});
+    document.getElementById('a-'+which).classList.add('show');
+  }
+  function reset(){
+    document.getElementById('q1').style.display='block';
+    document.querySelectorAll('.answer').forEach(function(a){a.classList.remove('show')});
+  }
+
+  // ---- multi-flow stepper ----
+  var FLOWS = {
+    sso: {
+      desc: "Human browser login via SSO (SP-initiated SAML 2.0 shown; OIDC is analogous). Account level — with unified login the session covers all workspaces.",
+      actors: [
+        "🧑<br>User<br><small>(browser)</small>",
+        "🟧<br>Databricks<br><small>(service provider)</small>",
+        "🏢<br>Identity Provider<br><small>(Okta, Entra, …)</small>"
+      ],
+      steps: [
+        {t:"User hits Databricks", arrow:"🧑  ──opens console / workspace URL──▶  🟧",
+         d:"The user navigates to the account console or a workspace URL. They have no Databricks session yet."},
+        {t:"Redirect to the IdP", arrow:"🟧  ──SAML AuthnRequest──▶  🏢",
+         d:"Databricks (the <b>service provider</b>) builds a SAML authentication request and redirects the browser to your <b>identity provider</b>."},
+        {t:"IdP authenticates the user", arrow:"🏢  ──login + MFA──▶  🧑",
+         d:"The IdP collects credentials and runs <b>MFA</b> if configured. Databricks never sees the password — the IdP vouches for the user."},
+        {t:"Signed assertion returns", arrow:"🏢  ──signed SAML assertion──▶  🟧",
+         d:"The IdP posts a <b>signed SAML assertion</b> back to Databricks. Databricks validates the signature against the IdP's x.509 certificate."},
+        {t:"Map user & start session", arrow:"🟧  ──match to provisioned identity──▶  ✅",
+         d:"Databricks maps the assertion to a user that <b>already exists</b> (via SCIM / automatic identity management / JIT) and starts a session. With <b>unified login</b>, that session works across the account and all workspaces."}
+      ]
+    },
+    u2m: {
+      desc: "Interactive developer flow (OAuth 2.0 authorization code + PKCE). Used by the CLI and SDKs; tokens are short-lived (< 1 hour).",
+      actors: [
+        "💻<br>CLI / SDK<br><small>(your laptop)</small>",
+        "🧑<br>You<br><small>(browser)</small>",
+        "🟧<br>Databricks OAuth"
+      ],
+      steps: [
+        {t:"Start the login", arrow:"💻  databricks auth login  ──▶  🧑",
+         d:"You run <code>databricks auth login --host …</code>. The CLI creates a <b>PKCE</b> code verifier + challenge and opens your <b>browser</b>."},
+        {t:"Authenticate in the browser", arrow:"🧑  ──login (via SSO if enabled)──▶  🟧",
+         d:"You sign in — which itself goes through your <b>SSO</b> if configured — and consent. Authentication reuses Family&nbsp;1 under the hood."},
+        {t:"Authorization code returns", arrow:"🟧  ──auth code──▶  💻",
+         d:"Databricks redirects an <b>authorization code</b> back to the CLI's local listener."},
+        {t:"Exchange code for tokens", arrow:"💻  ──code + PKCE verifier──▶  🟧",
+         d:"The CLI exchanges the code (proving it holds the PKCE verifier) for a <b>short-lived access token</b> + a refresh token. PKCE prevents a stolen code from being reused."},
+        {t:"Use & cache the token", arrow:"💻  ──Bearer token──▶  📦 Databricks API",
+         d:"Tokens are cached locally (<code>~/.databricks/token-cache.json</code>) and sent as a <b>Bearer</b> credential. They expire in <b>under an hour</b>; the refresh token renews them silently."}
+      ]
+    },
+    m2m: {
+      desc: "The client-credentials flow a service principal uses for unattended jobs and automation. Tokens valid ~1 hour.",
+      actors: [
+        "⚙️<br>Service Principal<br><small>(your job / app)</small>",
+        "🔐<br>Databricks OAuth<br>token endpoint",
+        "📦<br>Databricks API<br><small>(account / workspace)</small>"
+      ],
+      steps: [
+        {t:"Register the service principal", arrow:"setup (one-time)",
+         d:"An admin creates a <b>service principal</b> and generates an <b>OAuth secret</b>. The SP now has a <code>client_id</code> and a <code>client_secret</code>."},
+        {t:"Request a token", arrow:"⚙️  ──client_id + client_secret──▶  🔐",
+         d:"The job sends its credentials to the Databricks <b>OAuth token endpoint</b> using the OAuth 2.0 <i>client-credentials</i> grant. No human is involved."},
+        {t:"Receive a short-lived token", arrow:"🔐  ──access_token (valid ~1 hour)──▶  ⚙️",
+         d:"Databricks validates the credentials and returns a <b>short-lived OAuth access token</b>. Account-level token → account + workspace APIs; workspace-level token → that workspace only."},
+        {t:"Call the API", arrow:"⚙️  ──Authorization: Bearer &lt;token&gt;──▶  📦",
+         d:"The job calls the REST API (or an SDK) presenting the token as a <b>Bearer</b> credential. Databricks checks the token is valid and not expired."},
+        {t:"Authorization check, then auto-refresh", arrow:"📦  ──checks the SP's privileges──▶  ✅ / ⛔",
+         d:"Authentication is done; now <b>authorization</b> decides what the SP may do (its grants / entitlements). On expiry, the SDK/CLI silently repeats steps 2–3 — no secret ever leaves your config."}
+      ]
+    },
+    fed: {
+      desc: "OAuth token federation — swap a JWT your IdP / workload runtime already issues for a Databricks token (OAuth 2.0 Token Exchange, RFC 8693). No Databricks secret to store.",
+      actors: [
+        "🏗️<br>Workload<br><small>(e.g. GitHub Actions)</small>",
+        "🏢<br>Token issuer<br><small>(IdP / runtime)</small>",
+        "🔐<br>Databricks OAuth"
+      ],
+      steps: [
+        {t:"Create a federation policy", arrow:"setup (one-time)",
+         d:"An admin registers a <b>federation policy</b> that trusts an external issuer — account-wide, or scoped to a specific <b>service principal</b> (workload identity federation)."},
+        {t:"Runtime issues a JWT", arrow:"🏗️  ──request identity token──▶  🏢",
+         d:"The workload's runtime mints a <b>JWT</b> (JSON Web Token) identity token for the workload. This token already exists in CI/CD — you don't create a Databricks secret."},
+        {t:"Exchange the JWT", arrow:"🏗️  ──JWT (token exchange, RFC 8693)──▶  🔐",
+         d:"The SDK/CLI sends the JWT to the Databricks token endpoint requesting a swap (OAuth 2.0 <b>Token Exchange</b>)."},
+        {t:"Databricks validates & exchanges", arrow:"🔐  ──checks issuer / subject / audience──▶  ✅",
+         d:"Databricks validates the JWT against the federation policy and, if it matches, returns a <b>short-lived Databricks OAuth token</b>."},
+        {t:"Call the API — zero stored secrets", arrow:"🏗️  ──Bearer token──▶  📦 Databricks API",
+         d:"The workload calls Databricks as the mapped <b>service principal</b>. Nothing to rotate, nothing on disk — the safest option for automation."}
+      ]
+    }
+  };
+
+  var curFlow = 'sso';
+  var i = 0;
+
+  function setFlow(f){
+    curFlow = f; i = 0;
+    document.querySelectorAll('.ftab').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-flow')===f);
+    });
+    document.getElementById('flowdesc').innerHTML = FLOWS[f].desc;
+    document.getElementById('stage').innerHTML =
+      FLOWS[f].actors.map(function(a){return '<div class="actor">'+a+'</div>'}).join('');
+    render();
+  }
+
+  function render(){
+    var flow = FLOWS[curFlow];
+    var s = flow.steps[i];
+    document.getElementById('stepbox').innerHTML =
+      '<div class="stepttl"><span class="stepnum">'+(i+1)+'</span>'+s.t+'</div>'+
+      '<div class="steparrow">'+s.arrow+'</div>'+
+      '<div>'+s.d+'</div>';
+    document.getElementById('prev').disabled = (i===0);
+    document.getElementById('next').disabled = (i===flow.steps.length-1);
+    document.getElementById('prog').innerHTML =
+      flow.steps.map(function(_,k){return '<div class="pdot'+(k<=i?' on':'')+'"></div>'}).join('');
+  }
+
+  function step(d){
+    var len = FLOWS[curFlow].steps.length;
+    i = Math.max(0, Math.min(len-1, i+d));
+    render();
+  }
+
+  setFlow('sso');
+</script>
+</body>
+</html>

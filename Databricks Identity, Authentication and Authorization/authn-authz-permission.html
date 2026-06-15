@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks IAM — Authentication vs Authorization vs Permission</title>
+<style>
+  :root{
+    --db-red:#FF3621;
+    --db-red-dark:#C32D1A;
+    --ink:#1B2A32;
+    --ink-soft:#3d4f59;
+    --muted:#6b7c85;
+    --line:#e3e8eb;
+    --bg:#f6f8f9;
+    --card:#ffffff;
+    --authn:#2563eb;
+    --authn-bg:#eaf1fe;
+    --authz:#7c3aed;
+    --authz-bg:#f1ebfd;
+    --perm:#0f9d58;
+    --perm-bg:#e7f6ee;
+    --shadow:0 1px 3px rgba(20,40,50,.08),0 8px 24px rgba(20,40,50,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.6;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+
+  /* Header */
+  header{
+    background:linear-gradient(135deg,#1B2A32 0%,#243945 60%,#2d2230 100%);
+    color:#fff;padding:54px 0 46px;
+  }
+  header .tag{display:inline-block;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;
+    color:#ffb3a6;border:1px solid rgba(255,179,166,.4);padding:4px 12px;border-radius:999px;margin-bottom:18px}
+  header h1{margin:0 0 12px;font-size:2.15rem;line-height:1.2;font-weight:700}
+  header h1 span{color:var(--db-red)}
+  header p{margin:0;max-width:680px;color:#cdd8de;font-size:1.05rem}
+
+  /* Analogy strip */
+  .analogy{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:22px 24px;margin-top:-28px;position:relative;z-index:2}
+  .analogy h2{margin:0 0 14px;font-size:1.02rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .analogy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .an{border-radius:11px;padding:15px 16px}
+  .an b{display:block;font-size:.95rem;margin-bottom:4px}
+  .an.authn{background:var(--authn-bg)} .an.authn b{color:var(--authn)}
+  .an.authz{background:var(--authz-bg)} .an.authz b{color:var(--authz)}
+  .an.perm{background:var(--perm-bg)} .an.perm b{color:var(--perm)}
+  .an small{color:var(--ink-soft);font-size:.86rem}
+
+  section{padding:34px 0 6px}
+  h2.sec{font-size:1.5rem;margin:8px 0 6px;display:flex;align-items:center;gap:11px}
+  .dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+  .dot.authn{background:var(--authn)} .dot.authz{background:var(--authz)} .dot.perm{background:var(--perm)}
+  .lead{color:var(--ink-soft);margin:2px 0 18px;max-width:760px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:13px;
+    box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+  .card h3{margin:0 0 8px;font-size:1.05rem}
+  .pill{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:3px 9px;border-radius:6px;margin-left:8px;vertical-align:middle}
+  .pill.acct{background:#fde8e4;color:var(--db-red-dark)}
+  .pill.wsp{background:#e6eef9;color:#1f4e9c}
+  .pill.uc{background:#e7f6ee;color:#0a7a44}
+  ul{margin:8px 0 0;padding-left:20px}
+  li{margin:5px 0}
+  .key{background:#fffaf0;border-left:3px solid var(--db-red);padding:9px 14px;border-radius:0 8px 8px 0;
+    margin-top:14px;font-size:.92rem;color:var(--ink-soft)}
+  .key b{color:var(--ink)}
+
+  /* Interactive chain */
+  .chain-box{background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);
+    padding:24px;margin-bottom:18px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .step-btn{flex:1;min-width:150px;border:1.5px solid var(--line);background:#fbfcfd;border-radius:10px;
+    padding:12px 12px;cursor:pointer;text-align:left;transition:all .18s;font:inherit;color:var(--ink)}
+  .step-btn:hover{border-color:#c4ccd1}
+  .step-btn .n{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.08em}
+  .step-btn .t{font-weight:600;font-size:.92rem;margin-top:2px}
+  .step-btn .lvl{font-size:.7rem;margin-top:5px;color:var(--muted)}
+  .step-btn.active{background:#fff;border-color:var(--db-red);box-shadow:0 0 0 3px rgba(255,54,33,.12)}
+  .step-btn.passed{border-color:var(--perm);background:var(--perm-bg)}
+  .step-btn.passed .n{color:var(--perm)}
+  .stage{border-top:1px dashed var(--line);padding-top:18px;min-height:120px}
+  .stage h4{margin:0 0 6px;font-size:1.08rem}
+  .stage .gate{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--db-red)}
+  .stage p{margin:8px 0 0;color:var(--ink-soft)}
+  .stage code{background:#f0f3f5;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.86em}
+  .ctrls{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+  .btn{border:none;border-radius:9px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--db-red);color:#fff}
+  .btn.primary:hover{background:var(--db-red-dark)}
+  .btn.ghost{background:#eef1f3;color:var(--ink)}
+  .btn.ghost:hover{background:#e1e6e9}
+  .progress-note{font-size:.85rem;color:var(--muted)}
+
+  /* three systems */
+  .sys-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .sys{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);box-shadow:var(--shadow)}
+  .sys .lvltag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .sys.wsp{border-top:4px solid #1f4e9c} .sys.wsp .lvltag{color:#1f4e9c}
+  .sys.acct{border-top:4px solid var(--db-red)} .sys.acct .lvltag{color:var(--db-red-dark)}
+  .sys.uc{border-top:4px solid var(--perm)} .sys.uc .lvltag{color:#0a7a44}
+  .sys h4{margin:6px 0 6px;font-size:1.02rem}
+  .sys p{margin:0;font-size:.88rem;color:var(--ink-soft)}
+  .sys .ex{margin-top:10px;font-size:.82rem;color:var(--muted)}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;
+    box-shadow:var(--shadow);font-size:.9rem}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#1B2A32;color:#fff;font-weight:600;font-size:.82rem;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:600;color:var(--ink)}
+  tbody tr:nth-child(even){background:#fafcfd}
+
+  /* gotchas */
+  details{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);
+    margin-bottom:11px;padding:2px 4px}
+  summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"⚠";color:var(--db-red);font-size:1.05rem}
+  details[open] summary{color:var(--db-red-dark)}
+  details p{margin:0 18px 16px 44px;color:var(--ink-soft);font-size:.92rem}
+  details p code{background:#f0f3f5;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.86em}
+
+  footer{padding:30px 0 50px;color:var(--muted);font-size:.84rem;text-align:center}
+  footer a{color:var(--ink-soft)}
+  .src{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
+    box-shadow:var(--shadow);font-size:.86rem}
+  .src b{display:block;margin-bottom:6px;color:var(--ink)}
+  .src a{color:var(--authn);text-decoration:none;display:block;margin:3px 0;word-break:break-all}
+  .src a:hover{text-decoration:underline}
+
+  @media(max-width:680px){
+    .analogy-grid,.sys-grid{grid-template-columns:1fr}
+    header h1{font-size:1.7rem}
+    .step-btn{min-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">Databricks IAM · Foundations</span>
+    <h1>Authentication <span>vs</span> Authorization <span>vs</span> Permission</h1>
+    <p>Three words that get used interchangeably — and mean three different things. Here's how they map onto how Databricks is actually built, across the account, workspace, and data layers.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Analogy -->
+  <div class="analogy">
+    <h2>The 10-second mental model — crossing a border</h2>
+    <div class="analogy-grid">
+      <div class="an authn">
+        <b>Authentication = passport</b>
+        <small>Proves <em>who you are</em>. The officer confirms your identity is real.</small>
+      </div>
+      <div class="an authz">
+        <b>Authorization = visa</b>
+        <small>Your <em>overall right</em> to be here and what you may do.</small>
+      </div>
+      <div class="an perm">
+        <b>Permission = one stamp</b>
+        <small>A single specific "yes" — <em>"may enter Zone A," "may stay 30 days."</em></small>
+      </div>
+    </div>
+    <div class="key" style="margin-top:16px">You can hold a valid passport (authenticated) and still be refused a particular activity (no permission for it). In Databricks, signing in grants you <b>zero</b> data access on its own.</div>
+  </div>
+
+  <!-- AUTHN -->
+  <section>
+    <h2 class="sec"><span class="dot authn"></span>1 · Authentication — proving identity</h2>
+    <p class="lead">Confirming that the user, service principal, or app connecting to Databricks is who it claims to be. <em>(A service principal is a non-human identity — a robot account used for automation.)</em></p>
+    <div class="card">
+      <h3>How Databricks proves identity</h3>
+      <ul>
+        <li><b>Interactive (human / U2M):</b> Single sign-on (SSO) through your identity provider via SAML or OIDC, optionally with multi-factor authentication and just-in-time provisioning. This is the recommended sign-in path.</li>
+        <li><b>Programmatic (machine / M2M):</b> OAuth for service principals (recommended), or Personal Access Tokens (PATs — still supported, but Databricks recommends OAuth instead).</li>
+        <li><b>Provisioning:</b> users and groups are synced from your IdP into the account using <b>SCIM</b>, an open standard for automating user creation and deactivation.</li>
+      </ul>
+      <div class="key">Lives mostly at the <b>account level</b> <span class="pill acct">Account</span> — identities are created in the account, and unified login applies one SSO config across the account and all workspaces. Authentication produces an <b>identity</b>; it says nothing yet about what that identity can touch.</div>
+    </div>
+  </section>
+
+  <!-- AUTHZ -->
+  <section>
+    <h2 class="sec"><span class="dot authz"></span>2 · Authorization — what the identity may do</h2>
+    <p class="lead">The overall discipline of access control once you're authenticated. Databricks doesn't have one authorization system — it has <b>three</b>, split by the type of object ("securable") being protected.</p>
+    <div class="sys-grid">
+      <div class="sys wsp">
+        <div class="lvltag">Workspace level</div>
+        <h4>Access Control Lists (ACLs)</h4>
+        <p>Govern workspace objects. Managed by workspace admins or delegated users.</p>
+        <div class="ex">e.g. notebooks, jobs, clusters, SQL warehouses</div>
+      </div>
+      <div class="sys acct">
+        <div class="lvltag">Account level</div>
+        <h4>Account RBAC (roles)</h4>
+        <p>Roles defined once in the account, applied across all workspaces.</p>
+        <div class="ex">e.g. service principals, groups</div>
+      </div>
+      <div class="sys uc">
+        <div class="lvltag">Data level</div>
+        <h4>Unity Catalog privileges</h4>
+        <p>GRANT / REVOKE on data securables in a three-level namespace.</p>
+        <div class="ex">e.g. catalog.schema.table, views, volumes</div>
+      </div>
+    </div>
+    <div class="key">Authorization is the <b>system and the verdict</b> — "is this identity allowed?" The answer is assembled from many individual permissions. Databricks <em>also</em> assigns <b>entitlements</b> and <b>admin roles</b> directly to identities (see below).</div>
+  </section>
+
+  <!-- PERMISSION -->
+  <section>
+    <h2 class="sec"><span class="dot perm"></span>3 · Permission — one concrete allowance</h2>
+    <p class="lead">A single, specific grant of access — the atomic unit authorization is built from. "Permission" isn't a separate layer; it's the instrument authorization uses.</p>
+    <div class="card">
+      <h3>The three forms a permission takes</h3>
+      <ul>
+        <li><b>A Unity Catalog privilege</b> <span class="pill uc">Data</span> — e.g. <code>SELECT</code> on <code>main.sales.orders</code>, or <code>USE SCHEMA</code> on <code>main.sales</code>.</li>
+        <li><b>An ACL entry</b> <span class="pill wsp">Workspace</span> — e.g. "Can Manage" on a notebook, "Can Use" on a SQL warehouse.</li>
+        <li><b>An entitlement</b> <span class="pill wsp">Workspace</span> — a property letting an identity interact with a workspace in a set way, e.g. <em>Workspace access</em>, <em>Databricks SQL access</em>, cluster creation. Assigned at the workspace level.</li>
+      </ul>
+      <div class="key"><b>Authorization = the framework and the verdict; a permission = a single line item in that verdict.</b> You grant permissions; the sum of an identity's permissions defines its authorization.</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE CHAIN -->
+  <section>
+    <h2 class="sec">Interactive: one query, four checks</h2>
+    <p class="lead">Click each step to walk the full access path for a single SQL query. Every gate must pass — authentication unlocks the door; the stack of permissions decides which rooms open.</p>
+    <div class="chain-box">
+      <div class="steps" id="steps"></div>
+      <div class="stage" id="stage"></div>
+      <div class="ctrls">
+        <button class="btn primary" id="nextBtn">Next step →</button>
+        <button class="btn ghost" id="resetBtn">Reset</button>
+        <span class="progress-note" id="note"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section>
+    <h2 class="sec">Side by side</h2>
+    <table>
+      <thead>
+        <tr><th>&nbsp;</th><th>Authentication</th><th>Authorization</th><th>Permission</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Question it answers</td><td>Who are you?</td><td>What are you allowed to do?</td><td>Is <em>this one</em> action allowed?</td></tr>
+        <tr><td>Nature</td><td>Process / identity proof</td><td>System + overall verdict</td><td>A single grant (atomic unit)</td></tr>
+        <tr><td>Databricks mechanisms</td><td>SSO/SAML, OIDC, OAuth, PAT, MFA, SCIM</td><td>ACLs, Account RBAC, Unity Catalog</td><td>A UC privilege, an ACL entry, an entitlement</td></tr>
+        <tr><td>Primary level</td><td>Account</td><td>All three levels</td><td>Workspace or data, depending on object</td></tr>
+        <tr><td>Border analogy</td><td>Passport</td><td>Visa</td><td>A single stamp</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- GOTCHAS -->
+  <section>
+    <h2 class="sec">Common mistakes &amp; gotchas</h2>
+    <details>
+      <summary>"I'm signed in, so I can see the data" — authenticated ≠ authorized</summary>
+      <p>A valid token or SSO session gets you <em>in</em>; it grants zero data access on its own. Every Unity Catalog table still needs explicit grants.</p>
+    </details>
+    <details>
+      <summary>Account admin ≠ workspace admin</summary>
+      <p>Account admins manage identities, workspaces, and account RBAC. Workspace admins manage ACLs, entitlements, and settings <em>within</em> one workspace. Being one does not automatically make you the other.</p>
+    </details>
+    <details>
+      <summary>Entitlement vs. privilege confusion</summary>
+      <p>An <em>entitlement</em> (workspace level: "can use SQL") is not a <em>UC privilege</em> (data level: "SELECT on this table"). You can be entitled to use SQL and still see nothing because you lack table grants.</p>
+    </details>
+    <details>
+      <summary>Unity Catalog privileges need the traversal chain</summary>
+      <p><code>SELECT</code> on a table does nothing without <code>USE CATALOG</code> and <code>USE SCHEMA</code> above it — privileges don't fully inherit downward by default. You must be able to traverse to the object.</p>
+    </details>
+    <details>
+      <summary>A PAT is an auth mechanism, not a permission set</summary>
+      <p>A Personal Access Token authenticates <em>as</em> a user and carries exactly that user's permissions — it's a way to prove identity, not a way to grant access. Databricks recommends OAuth over long-lived PATs.</p>
+    </details>
+  </section>
+
+  <div class="src">
+    <b>Sources — official Databricks documentation</b>
+    <a href="https://docs.databricks.com/aws/en/security/auth" target="_blank">Authentication and access control — docs.databricks.com/aws/en/security/auth</a>
+    <a href="https://docs.databricks.com/aws/en/dev-tools/auth/" target="_blank">Authorize access to Databricks resources — docs.databricks.com/aws/en/dev-tools/auth/</a>
+    <a href="https://docs.databricks.com/aws/en/security/auth/entitlements" target="_blank">Manage entitlements — docs.databricks.com/aws/en/security/auth/entitlements</a>
+  </div>
+
+  <footer>
+    Built as a learning aid · grounded in Databricks AWS docs (last verified June 2026). Cloud note: SSO / identity-provider setup differs across AWS, Azure, and GCP.
+  </footer>
+
+</div>
+
+<script>
+  const STEPS = [
+    {
+      n:"Step 1", t:"Authenticate", lvl:"Account level",
+      gate:"AUTHENTICATION",
+      h:"Sourav signs in via SSO → OAuth token issued",
+      p:"The identity provider verifies credentials (plus MFA). Databricks now knows <em>who</em> is connecting. <b>Identity established — but no access granted yet.</b>"
+    },
+    {
+      n:"Step 2", t:"Entitlement check", lvl:"Workspace level",
+      gate:"AUTHORIZATION · permission",
+      h:"Does this identity have <code>Databricks SQL access</code>?",
+      p:"An <b>entitlement</b> is checked at the workspace level — is this identity even allowed to use the SQL feature in this workspace? No entitlement, no entry."
+    },
+    {
+      n:"Step 3", t:"ACL check", lvl:"Workspace level",
+      gate:"AUTHORIZATION · permission",
+      h:"Can it use the target SQL warehouse?",
+      p:"An <b>Access Control List</b> entry on the warehouse decides this — e.g. \"Can Use\". The compute resource is a workspace object, governed by ACLs."
+    },
+    {
+      n:"Step 4", t:"Unity Catalog check", lvl:"Data level",
+      gate:"AUTHORIZATION · permission",
+      h:"<code>USE CATALOG</code> → <code>USE SCHEMA</code> → <code>SELECT</code> on the table?",
+      p:"Unity Catalog evaluates the <b>privilege chain</b> on the data securable. All three must be present — the traversal grants plus the table grant. <b>Now the rows return.</b>"
+    }
+  ];
+
+  let current = -1;
+  const stepsEl = document.getElementById('steps');
+  const stageEl = document.getElementById('stage');
+  const noteEl  = document.getElementById('note');
+  const nextBtn = document.getElementById('nextBtn');
+  const resetBtn= document.getElementById('resetBtn');
+
+  STEPS.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='step-btn';
+    b.innerHTML=`<div class="n">${s.n}</div><div class="t">${s.t}</div><div class="lvl">${s.lvl}</div>`;
+    b.onclick=()=>goTo(i);
+    stepsEl.appendChild(b);
+  });
+
+  function render(){
+    [...stepsEl.children].forEach((b,i)=>{
+      b.classList.toggle('active', i===current);
+      b.classList.toggle('passed', i<current);
+    });
+    if(current<0){
+      stageEl.innerHTML='<p style="color:var(--muted)">Press <b>Next step</b> or click a card above to begin the walkthrough.</p>';
+      noteEl.textContent='';
+      nextBtn.textContent='Start →';
+      return;
+    }
+    const s=STEPS[current];
+    stageEl.innerHTML=`<span class="gate">${s.gate}</span><h4>${s.h}</h4><p>${s.p}</p>`;
+    noteEl.textContent = (current===STEPS.length-1)
+      ? "✓ All four gates passed — query authorized."
+      : `Gate ${current+1} of ${STEPS.length} — all must pass.`;
+    nextBtn.textContent = (current===STEPS.length-1) ? "Done ✓" : "Next step →";
+  }
+  function goTo(i){ current=i; render(); }
+  nextBtn.onclick=()=>{ if(current<STEPS.length-1){current++;} render(); };
+  resetBtn.onclick=()=>{ current=-1; render(); };
+  render();
+</script>
+</body>
+</html>
